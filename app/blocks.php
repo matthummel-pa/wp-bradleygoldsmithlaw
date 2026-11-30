@@ -133,11 +133,20 @@ function tel_link(string $phone): string
 add_filter('bgl_block_data_latest-posts', function (array $data, array $attributes): array {
     $count = max(1, min(6, (int) ($attributes['count'] ?? 3)));
 
-    $posts = get_posts([
+    $query = [
         'numberposts' => $count,
         'post_status' => 'publish',
         'ignore_sticky_posts' => true,
-    ]);
+    ];
+
+    // Optional: only articles from one category, given by its slug.
+    $category = sanitize_title((string) ($attributes['category'] ?? ''));
+
+    if ($category !== '' && term_exists($category, 'category')) {
+        $query['category_name'] = $category;
+    }
+
+    $posts = get_posts($query);
 
     $data['posts'] = array_map(function (\WP_Post $post): array {
         $categories = get_the_category($post->ID);
@@ -151,3 +160,63 @@ add_filter('bgl_block_data_latest-posts', function (array $data, array $attribut
 
     return $data;
 }, 10, 2);
+
+/**
+ * ID used to link to a heading: its own anchor if the editor set one, else one made from its text.
+ */
+function heading_id(string $text, string $anchor = ''): string
+{
+    return $anchor !== '' ? $anchor : 'h-' . sanitize_title(wp_strip_all_tags($text));
+}
+
+/**
+ * Give every second-level heading an id, so the "On this page" block can link to it.
+ *
+ * @link https://developer.wordpress.org/reference/hooks/render_block_this-name/
+ */
+add_filter('render_block_core/heading', function (string $html, array $block): string {
+    if ((int) ($block['attrs']['level'] ?? 2) !== 2) {
+        return $html;
+    }
+
+    $tags = new \WP_HTML_Tag_Processor($html);
+
+    if ($tags->next_tag('h2') && $tags->get_attribute('id') === null) {
+        $tags->set_attribute('id', heading_id($html));
+
+        return $tags->get_updated_html();
+    }
+
+    return $html;
+}, 10, 2);
+
+/**
+ * Data for the "On this page" block: the second-level headings of the current page or article.
+ */
+add_filter('bgl_block_data_toc', function (array $data): array {
+    $post = get_post();
+    $headings = [];
+
+    $walk = function (array $blocks) use (&$walk, &$headings): void {
+        foreach ($blocks as $block) {
+            if ($block['blockName'] === 'core/heading' && (int) ($block['attrs']['level'] ?? 2) === 2) {
+                // Plain text: entities such as &amp; are decoded here and escaped again when printed.
+                $text = html_entity_decode(trim(wp_strip_all_tags($block['innerHTML'])), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+                if ($text !== '') {
+                    $headings[] = ['text' => $text, 'id' => heading_id($block['innerHTML'], (string) ($block['attrs']['anchor'] ?? ''))];
+                }
+            }
+
+            $walk($block['innerBlocks'] ?? []);
+        }
+    };
+
+    if ($post && is_singular()) {
+        $walk(parse_blocks($post->post_content));
+    }
+
+    $data['headings'] = $headings;
+
+    return $data;
+});

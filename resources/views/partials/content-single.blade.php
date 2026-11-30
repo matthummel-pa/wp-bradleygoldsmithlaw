@@ -29,8 +29,15 @@
     </div>
   </header>
 
-  <div class="entry-content entry-content--article e-content">
-    @php(the_content())
+  <div class="site-container with-sidebar">
+    <div class="entry-content entry-content--article e-content">
+      @php(the_content())
+    </div>
+    @if (is_active_sidebar('sidebar-primary'))
+      <aside class="sidebar" aria-label="{{ __('Sidebar', 'sage') }}">
+        @include('sections.sidebar')
+      </aside>
+    @endif
   </div>
 
   <footer class="site-container article__footer">

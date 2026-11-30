@@ -29,7 +29,37 @@
     </div>
   </header>
 
-  <div class="entry-content">
-    @php(the_content())
+  <div class="site-container with-sidebar">
+    <div class="entry-content">
+      @php(the_content())
+    </div>
+
+    <aside class="sidebar" aria-label="{{ __('Contact and page links', 'sage') }}">
+      {{-- At a glance: the details from the attorney's panel in the editor. --}}
+      <div class="widget attorney-facts">
+        <h2 class="widget__title">{{ __('At a glance', 'sage') }}</h2>
+        <dl>
+          @if ($details['role'])
+            <dt>{{ __('Practice', 'sage') }}</dt>
+            <dd>{{ $details['role'] }}</dd>
+          @endif
+          @if ($details['office'])
+            <dt>{{ __('Office', 'sage') }}</dt>
+            <dd>{{ $details['office'] }}</dd>
+          @endif
+          @if ($details['tel'])
+            <dt>{{ __('Phone', 'sage') }}</dt>
+            <dd><a href="{!! esc_url($details['tel']) !!}">{{ $details['phone'] }}</a></dd>
+          @endif
+        </dl>
+      </div>
+      @include('sections.sidebar')
+    </aside>
   </div>
+
+  {{-- The rest of the team, so a visitor can keep looking without going back. --}}
+  <section class="site-container attorney-more" aria-labelledby="attorney-more-title">
+    <h2 id="attorney-more-title">{{ __('Our attorneys', 'sage') }}</h2>
+    {!! do_blocks('<!-- wp:bgl/attorneys /-->') !!}
+  </section>
 </article>

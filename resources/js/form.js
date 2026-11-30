@@ -10,15 +10,20 @@ export function initForms() {
     const showErrors = (fields = {}) => {
       form.querySelectorAll('[data-error-for]').forEach((slot) => {
         const name = slot.dataset.errorFor;
-        const input = form.elements[name];
 
         slot.textContent = fields[name] || '';
-        input?.toggleAttribute('aria-invalid', Boolean(fields[name]));
+        // A group of radio buttons shares one name, so mark each control.
+        form.querySelectorAll(`[name="${CSS.escape(name)}"]`).forEach((control) => {
+          control.toggleAttribute('aria-invalid', Boolean(fields[name]));
+        });
       });
 
       // Move focus to the first field that needs fixing.
       const first = Object.keys(fields)[0];
-      form.elements[first]?.focus();
+
+      if (first) {
+        form.querySelector(`[name="${CSS.escape(first)}"]`)?.focus();
+      }
     };
 
     form.addEventListener('submit', async (event) => {
@@ -29,8 +34,16 @@ export function initForms() {
       button.disabled = true;
 
       try {
-        const data = Object.fromEntries(new FormData(form).entries());
-        data.ts = Number(data.ts);
+        // Spam-check values travel beside the answers; everything else is an answer.
+        const data = { fields: {} };
+
+        new FormData(form).forEach((value, key) => {
+          if (['website', 'ts', 'sig'].includes(key)) {
+            data[key] = key === 'ts' ? Number(value) : value;
+          } else {
+            data.fields[key] = value;
+          }
+        });
 
         const response = await fetch(form.action, {
           method: 'POST',

@@ -115,7 +115,9 @@ function attorney_details(int $postId): array
  */
 function consultation_url(): string
 {
-    $page = get_page_by_path('contact');
+    // The page chosen in Theme Settings, else a page with the slug "contact".
+    $chosen = (int) settings()['consult_page'];
+    $page = $chosen ? get_post($chosen) : get_page_by_path('contact');
 
     /**
      * Change where "Request a consultation" links point.

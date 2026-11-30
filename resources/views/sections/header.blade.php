@@ -13,23 +13,36 @@
       @if (has_custom_logo())
         {!! wp_get_attachment_image(get_theme_mod('custom_logo'), 'medium', false, ['class' => 'site-brand__logo', 'alt' => '']) !!}
       @endif
-      <span class="site-brand__name">{!! $siteName !!}</span>
+      <span class="site-brand__text">
+        <span class="site-brand__name">{!! $siteName !!}</span>
+        @if (get_bloginfo('description'))
+          <span class="site-brand__tagline">{{ get_bloginfo('description') }}</span>
+        @endif
+      </span>
     </a>
 
-    @if (is_active_sidebar('header-navigation'))
-      <div class="site-header__nav">
-        @php(dynamic_sidebar('header-navigation'))
-      </div>
-    @elseif (has_nav_menu('primary_navigation'))
-      <nav class="site-header__nav" aria-label="{{ wp_get_nav_menu_name('primary_navigation') }}">
-        {!! wp_nav_menu(['theme_location' => 'primary_navigation', 'menu_class' => 'menu', 'container' => false, 'echo' => false]) !!}
-      </nav>
-    @endif
+    {{-- On small screens the menu and button sit behind this toggle. --}}
+    <button type="button" class="site-header__toggle" aria-expanded="false" aria-controls="site-menu" data-nav-toggle>
+      {!! \App\icon('menu') !!}
+      <span>{{ __('Menu', 'sage') }}</span>
+    </button>
 
-    @if (is_active_sidebar('header-cta'))
-      <div class="site-header__cta">
-        @php(dynamic_sidebar('header-cta'))
-      </div>
-    @endif
+    <div class="site-header__menu" id="site-menu">
+      @if (is_active_sidebar('header-navigation'))
+        <div class="site-header__nav">
+          @php(dynamic_sidebar('header-navigation'))
+        </div>
+      @elseif (has_nav_menu('primary_navigation'))
+        <nav class="site-header__nav" aria-label="{{ wp_get_nav_menu_name('primary_navigation') }}">
+          {!! wp_nav_menu(['theme_location' => 'primary_navigation', 'menu_class' => 'menu', 'container' => false, 'echo' => false]) !!}
+        </nav>
+      @endif
+
+      @if (is_active_sidebar('header-cta'))
+        <div class="site-header__cta">
+          @php(dynamic_sidebar('header-cta'))
+        </div>
+      @endif
+    </div>
   </div>
 </header>

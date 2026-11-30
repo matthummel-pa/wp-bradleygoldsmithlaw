@@ -11,5 +11,11 @@
     @if ($bandLead)
       <div class="page-band__lead">{!! wp_kses_post($bandLead) !!}</div>
     @endif
+    {{-- Inner pages offer the next step straight away. The form page itself does not need it. --}}
+    @if (is_page() && ! is_front_page() && get_queried_object_id() !== (int) \App\settings()['consult_page'])
+      <p class="page-band__actions">
+        <a class="bgl-button" href="{!! esc_url(\App\consultation_url()) !!}">{{ __('Request a free consultation', 'sage') }}</a>
+      </p>
+    @endif
   </div>
 </header>

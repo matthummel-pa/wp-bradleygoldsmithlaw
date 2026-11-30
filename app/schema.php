@@ -1,0 +1,156 @@
+<?php
+
+/**
+ * Search basics the theme provides until an SEO plugin takes over:
+ * a meta description and JSON-LD for the firm, its offices, attorneys and articles.
+ * Everything is read from the site's own content. Nothing is typed in here.
+ */
+
+namespace App;
+
+/**
+ * True when an SEO plugin is active and will print its own tags.
+ */
+function seo_plugin_active(): bool
+{
+    return defined('RANK_MATH_VERSION') || defined('WPSEO_VERSION') || defined('AIOSEO_VERSION') || defined('SEOPRESS_VERSION');
+}
+
+/**
+ * Offices, read from the Office blocks on the consultation page.
+ *
+ * @return array<int, array<string, string>>
+ */
+function offices(): array
+{
+    $page = get_post((int) settings()['consult_page']) ?: get_page_by_path('contact');
+    $offices = [];
+    $walk = function (array $blocks) use (&$walk, &$offices): void {
+        foreach ($blocks as $block) {
+            if ($block['blockName'] === 'bgl/office' && ! empty($block['attrs']['name'])) {
+                $offices[] = array_map('strval', $block['attrs']);
+            }
+
+            $walk($block['innerBlocks'] ?? []);
+        }
+    };
+
+    $walk($page ? parse_blocks($page->post_content) : []);
+
+    return $offices;
+}
+
+/**
+ * One sentence for search results: the excerpt, else the start of the content.
+ */
+function meta_description(): string
+{
+    if (! is_singular()) {
+        return is_front_page() ? (string) get_bloginfo('description') : wp_strip_all_tags(term_description());
+    }
+
+    $post = get_queried_object();
+    $text = has_excerpt($post) ? get_the_excerpt($post) : wp_strip_all_tags(strip_shortcodes(do_blocks($post->post_content)));
+    $text = trim((string) preg_replace('/\s+/', ' ', wp_strip_all_tags($text)));
+
+    if (mb_strlen($text) <= 158) {
+        return $text;
+    }
+
+    // Cut at the last full word under the limit.
+    return rtrim(mb_substr($text, 0, (int) mb_strrpos(mb_substr($text, 0, 156), ' ')), ' ,;:') . '…';
+}
+
+/**
+ * JSON-LD for the current view.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function schema_graph(): array
+{
+    $home = home_url('/');
+    $logo = wp_get_attachment_image_url((int) get_theme_mod('custom_logo'), 'full');
+    $firm = array_filter([
+        '@type' => 'LegalService',
+        '@id' => $home . '#firm',
+        'name' => get_bloginfo('name'),
+        'url' => $home,
+        'logo' => $logo ?: null,
+        'image' => $logo ?: null,
+        'areaServed' => ['@type' => 'State', 'name' => 'Pennsylvania'],
+    ]);
+
+    foreach (offices() as $office) {
+        $lines = array_values(array_filter(array_map('trim', preg_split('/<br\s*\/?>/i', $office['address'] ?? '') ?: [])));
+        $last = (string) end($lines);
+        $address = ['@type' => 'PostalAddress', 'addressCountry' => 'US'];
+
+        // "Wyomissing, PA 19610" on the last line: town, state and ZIP.
+        if (preg_match('/^(.+?),\s*([A-Z]{2})(?:\s+(\d{5}))?$/', wp_strip_all_tags($last), $place)) {
+            $address += array_filter(['streetAddress' => wp_strip_all_tags(implode(', ', array_slice($lines, 0, -1))), 'addressLocality' => $place[1], 'addressRegion' => $place[2], 'postalCode' => $place[3] ?? '']);
+        } else {
+            $address['streetAddress'] = wp_strip_all_tags(implode(', ', $lines));
+        }
+
+        $firm['department'][] = array_filter([
+            '@type' => 'LegalService',
+            'name' => trim(get_bloginfo('name') . ': ' . ($office['practice'] ?? $office['name'])),
+            'address' => $address,
+            'telephone' => $office['phone'] ?? '',
+            'faxNumber' => $office['fax'] ?? '',
+            'parentOrganization' => ['@id' => $home . '#firm'],
+        ]);
+    }
+
+    $graph = [$firm];
+
+    if (is_singular('attorney')) {
+        $details = attorney_details(get_queried_object_id());
+        $graph[] = array_filter([
+            '@type' => 'Person',
+            '@id' => get_permalink() . '#person',
+            'name' => get_the_title(),
+            'url' => get_permalink(),
+            'jobTitle' => trim($details['role'] . ' ' . __('Attorney', 'sage')),
+            'telephone' => $details['phone'],
+            'image' => get_the_post_thumbnail_url(null, 'large') ?: null,
+            'description' => meta_description(),
+            'worksFor' => ['@id' => $home . '#firm'],
+        ]);
+    } elseif (is_singular('post')) {
+        $graph[] = array_filter([
+            '@type' => 'Article',
+            'headline' => get_the_title(),
+            'url' => get_permalink(),
+            'datePublished' => get_the_date('c'),
+            'dateModified' => get_the_modified_date('c'),
+            'image' => get_the_post_thumbnail_url(null, 'large') ?: null,
+            'description' => meta_description(),
+            'inLanguage' => get_bloginfo('language'),
+            'publisher' => ['@id' => $home . '#firm'],
+            'author' => ['@id' => $home . '#firm'],
+        ]);
+    }
+
+    return $graph;
+}
+
+/**
+ * Print the tags, unless an SEO plugin is doing it.
+ *
+ * @link https://developer.wordpress.org/reference/hooks/wp_head/
+ */
+add_action('wp_head', function (): void {
+    if (seo_plugin_active() || is_404() || is_search()) {
+        return;
+    }
+
+    $description = meta_description();
+
+    if ($description !== '') {
+        echo '<meta name="description" content="' . esc_attr($description) . '">' . "\n";
+    }
+
+    // wp_json_encode() escapes "<" and ">" with these flags, so the JSON cannot close the script tag.
+    echo '<script type="application/ld+json">' . wp_json_encode(['@context' => 'https://schema.org', '@graph' => schema_graph()], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+}, 5);

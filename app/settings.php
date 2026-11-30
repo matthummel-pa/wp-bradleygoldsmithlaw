@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Vite;
 function settings_tabs(): array
 {
     return [
+        'basics' => __('Site basics', 'sage'),
+        'colors' => __('Colors', 'sage'),
         'fonts' => __('Fonts', 'sage'),
         'form' => __('Consultation form', 'sage'),
         'languages' => __('Languages', 'sage'),
@@ -31,7 +33,7 @@ function settings_tabs(): array
 function settings_groups(): array
 {
     return [
-        'setup' => [__('Set up your site', 'sage'), ['fonts', 'form']],
+        'setup' => [__('Set up your site', 'sage'), ['basics', 'colors', 'fonts', 'form']],
         'more' => [__('Features and services', 'sage'), ['languages']],
     ];
 }
@@ -69,7 +71,7 @@ function settings_url(string $tab = ''): string
 /**
  * Stored settings with defaults filled in.
  *
- * @return array{languages: string[], recipient_school: string, recipient_estate: string}
+ * @return array<string, mixed>
  */
 function settings(): array
 {
@@ -80,17 +82,27 @@ function settings(): array
  * Clean settings before they are stored or used.
  *
  * @param  mixed  $input  Raw values.
- * @return array{languages: string[], recipient_school: string, recipient_estate: string}
+ * @return array<string, mixed>
  */
 function sanitize_settings($input): array
 {
     $input = (array) $input;
     $offered = array_diff(array_keys(language_catalog()), [default_language()]);
 
+    $text = fn (string $key, string $default = ''): string => sanitize_text_field((string) ($input[$key] ?? $default));
+
     return [
         'languages' => array_values(array_intersect($offered, array_map('sanitize_key', (array) ($input['languages'] ?? [])))),
         'recipient_school' => sanitize_email((string) ($input['recipient_school'] ?? '')),
         'recipient_estate' => sanitize_email((string) ($input['recipient_estate'] ?? '')),
+        'estate_answer' => $text('estate_answer', __('Estate planning', 'sage')),
+        'form_fields' => sanitize_form_fields($input['form_fields'] ?? null),
+        'colors' => sanitize_colors((array) ($input['colors'] ?? [])),
+        'consult_page' => absint($input['consult_page'] ?? 0),
+        'call_1_label' => $text('call_1_label'),
+        'call_1_phone' => $text('call_1_phone'),
+        'call_2_label' => $text('call_2_label'),
+        'call_2_phone' => $text('call_2_phone'),
     ];
 }
 
@@ -132,9 +144,42 @@ add_action('admin_post_bgl_settings_save', function (): void {
     $current = settings();
     // Only the open tab's fields are in the request, so only those are replaced.
     $posted = (array) wp_unslash($_POST['bgl_settings'] ?? []); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitized in sanitize_settings().
-    $changes = $tab === 'languages'
-        ? ['languages' => $posted['languages'] ?? []]
-        : ['recipient_school' => $posted['recipient_school'] ?? '', 'recipient_estate' => $posted['recipient_estate'] ?? ''];
+    // Fields each tab is allowed to change.
+    $owned = [
+        'languages' => ['languages'],
+        'form' => ['form_fields', 'recipient_school', 'recipient_estate', 'estate_answer'],
+        'colors' => ['colors'],
+        'basics' => ['consult_page', 'call_1_label', 'call_1_phone', 'call_2_label', 'call_2_phone'],
+        'fonts' => [],
+    ][$tab];
+    $changes = [];
+
+    foreach ($owned as $key) {
+        // A missing list (every box unticked) means "none", not "leave as it was".
+        $changes[$key] = $posted[$key] ?? (in_array($key, ['languages', 'colors', 'form_fields'], true) ? [] : '');
+    }
+
+    if ($tab === 'colors' && ! empty($_POST['bgl_reset_colors'])) {
+        $changes['colors'] = [];
+    }
+
+    if ($tab === 'basics') {
+        // Core WordPress settings edited from this tab.
+        $core = (array) wp_unslash($_POST['bgl_core'] ?? []); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- each value is sanitized below.
+        $name = sanitize_text_field((string) ($core['blogname'] ?? ''));
+
+        if ($name !== '') {
+            update_option('blogname', $name);
+        }
+
+        update_option('blogdescription', sanitize_text_field((string) ($core['blogdescription'] ?? '')));
+
+        $front = absint($core['page_on_front'] ?? 0);
+        $blog = absint($core['page_for_posts'] ?? 0);
+        update_option('page_on_front', $front);
+        update_option('page_for_posts', $blog !== $front ? $blog : 0);
+        update_option('show_on_front', $front ? 'page' : 'posts');
+    }
 
     update_option('bgl_settings', sanitize_settings(array_merge($current, $changes)));
     settings_mark_done($tab);
@@ -174,10 +219,10 @@ function render_settings_page(): void
 
     $tabs = settings_tabs();
     // phpcs:disable WordPress.Security.NonceVerification.Recommended -- navigation and status flags only.
-    $tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'fonts';
+    $tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'basics';
     $saved = isset($_GET['notice']) && sanitize_key(wp_unslash($_GET['notice'])) === 'saved';
     // phpcs:enable
-    $tab = array_key_exists($tab, $tabs) ? $tab : 'fonts';
+    $tab = array_key_exists($tab, $tabs) ? $tab : 'basics';
     $settings = settings();
     $done = settings_done();
     $groups = settings_groups();
@@ -268,22 +313,12 @@ function render_settings_page(): void
                             <?php } ?>
                         </fieldset>
                         <?php settings_form_close(); ?>
+                    <?php } elseif ($tab === 'colors') { ?>
+                        <?php render_tab_colors(); ?>
+                    <?php } elseif ($tab === 'basics') { ?>
+                        <?php render_tab_basics(); ?>
                     <?php } else { ?>
-                        <h2><?php esc_html_e('Consultation form', 'sage'); ?></h2>
-                        <p><?php esc_html_e('Where requests from the website form are emailed. Leave a box empty to use the site admin address.', 'sage'); ?></p>
-                        <?php settings_form_open('form'); ?>
-                        <table class="form-table" role="presentation">
-                            <tr>
-                                <th scope="row"><label for="bgl-recipient-school"><?php esc_html_e('School and special education requests', 'sage'); ?></label></th>
-                                <td><input type="email" class="regular-text" id="bgl-recipient-school" name="bgl_settings[recipient_school]" value="<?php echo esc_attr($settings['recipient_school']); ?>" autocomplete="off"></td>
-                            </tr>
-                            <tr>
-                                <th scope="row"><label for="bgl-recipient-estate"><?php esc_html_e('Estate planning requests', 'sage'); ?></label></th>
-                                <td><input type="email" class="regular-text" id="bgl-recipient-estate" name="bgl_settings[recipient_estate]" value="<?php echo esc_attr($settings['recipient_estate']); ?>" autocomplete="off">
-                                <p class="description"><?php esc_html_e('"I am not sure" requests go to the school address.', 'sage'); ?></p></td>
-                            </tr>
-                        </table>
-                        <?php settings_form_close(); ?>
+                        <?php render_tab_form(); ?>
                     <?php } ?>
                 </section>
             </div>

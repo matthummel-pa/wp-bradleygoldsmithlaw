@@ -1,0 +1,566 @@
+<?php
+
+/**
+ * Import the exported live content into this site, laid out with the theme's blocks.
+ *
+ * 1. python3 tools/export-live.py <site-root>/bgl-import
+ * 2. wp eval-file wp-content/themes/wp-bradleygoldsmithlaw/tools/import-content.php [clean] [folder]
+ *    (Studio: `studio wp eval-file ...`). The folder defaults to <site-root>/bgl-import.
+ *
+ * Safe to run again: posts, pages and media are matched by slug or file name and updated in place.
+ * Pass "clean" to also move WordPress sample content and old placeholders to the trash.
+ * Pass "widgets" to rebuild the header, sidebar and footer widgets from scratch (this replaces edits made on the Widgets screen).
+ * Home and Contact are only created when missing, so edits made in the editor are kept.
+ */
+
+if (! defined('WP_CLI') || ! WP_CLI) {
+    exit;
+}
+
+require_once ABSPATH . 'wp-admin/includes/file.php';
+require_once ABSPATH . 'wp-admin/includes/media.php';
+require_once ABSPATH . 'wp-admin/includes/image.php';
+
+$bgl_clean = in_array('clean', $args, true);
+$bgl_folders = array_values(array_diff($args, ['clean', 'widgets']));
+$bgl_dir = rtrim($bgl_folders[0] ?? ABSPATH . 'bgl-import', '/\\');
+$bgl_file = $bgl_dir . '/content.json';
+
+if (! is_readable($bgl_file)) {
+    WP_CLI::error("Cannot read {$bgl_file}. Run tools/export-live.py first.");
+}
+
+$bgl = json_decode((string) file_get_contents($bgl_file), true);
+
+if (! is_array($bgl) || empty($bgl['pages'])) {
+    WP_CLI::error('content.json is empty or not valid JSON.');
+}
+
+// WP-CLI runs this file inside a function, so share what the helpers need.
+$GLOBALS['bgl_dir'] = $bgl_dir;
+$GLOBALS['bgl'] = $bgl;
+
+/** Spelling slips in the live copy, corrected on the way in. Listed in docs/migration.md. */
+const BGL_FIXES = ['Truency' => 'Truancy', 'advocay' => 'advocacy', '2010)\\' => '2010)'];
+
+/** One block comment with attributes, self-closing unless inner markup is given. */
+function bgl_block(string $name, array $attrs = [], ?string $inner = null): string
+{
+    $json = $attrs ? ' ' . serialize_block_attributes($attrs) : '';
+
+    return $inner === null
+        ? "<!-- wp:{$name}{$json} /-->\n"
+        : "<!-- wp:{$name}{$json} -->\n{$inner}<!-- /wp:{$name} -->\n";
+}
+
+function bgl_heading(string $text): string
+{
+    return "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">" . esc_html($text) . "</h2>\n<!-- /wp:heading -->\n";
+}
+
+function bgl_paragraph(string $html): string
+{
+    return "<!-- wp:paragraph -->\n<p>" . wp_kses_post($html) . "</p>\n<!-- /wp:paragraph -->\n";
+}
+
+function bgl_button(string $text, string $url): string
+{
+    return "<!-- wp:buttons -->\n<div class=\"wp-block-buttons\"><!-- wp:button -->\n<div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"" . esc_url($url) . '">' . esc_html($text) . "</a></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n";
+}
+
+/**
+ * Add one exported file to the media library, once. Returns the attachment ID, or 0.
+ */
+function bgl_media(string $file, string $alt = ''): int
+{
+    global $bgl_dir, $bgl;
+
+    if ($file === '') {
+        return 0;
+    }
+
+    $found = get_posts([
+        'post_type' => 'attachment',
+        'post_status' => 'inherit',
+        'numberposts' => 1,
+        'fields' => 'ids',
+        'meta_key' => '_bgl_import_file', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one-off import script.
+        'meta_value' => $file, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+    ]);
+
+    if ($found) {
+        return (int) $found[0];
+    }
+
+    $source = $bgl_dir . '/media/' . $file;
+
+    if (! is_readable($source)) {
+        WP_CLI::warning("Missing media file: {$file}");
+
+        return 0;
+    }
+
+    // media_handle_sideload() moves the file, so work on a copy.
+    $tmp = wp_tempnam($file);
+    copy($source, $tmp);
+    $id = media_handle_sideload(['name' => $file, 'tmp_name' => $tmp], 0);
+
+    if (is_wp_error($id)) {
+        wp_delete_file($tmp);
+        WP_CLI::warning("Could not import {$file}: " . $id->get_error_message());
+
+        return 0;
+    }
+
+    if ($alt === '') {
+        foreach ($bgl['media'] as $item) {
+            if ($item['file'] === $file) {
+                $alt = (string) $item['alt'];
+            }
+        }
+    }
+
+    update_post_meta($id, '_bgl_import_file', $file);
+    update_post_meta($id, '_wp_attachment_image_alt', sanitize_text_field($alt));
+
+    return (int) $id;
+}
+
+/**
+ * Break long paragraphs into short ones of one or two sentences. No words are changed.
+ * A paragraph is left alone when a split would cut through a link or other tag.
+ */
+function bgl_short_paragraphs(string $content): string
+{
+    return (string) preg_replace_callback('/<!-- wp:paragraph -->\n<p>(.*?)<\/p>\n<!-- \/wp:paragraph -->\n/s', function (array $match): string {
+        $text = $match[1];
+
+        if (strlen(wp_strip_all_tags($text)) < 320) {
+            return $match[0];
+        }
+
+        // Sentence ends: punctuation, a space, then a capital. Titles and initials ("Ms.", "P.C.", "U.S.") do not count.
+        $pieces = preg_split('/(?<![\s.(][A-Z]\.)(?<!\bMs\.|\bMr\.|\bMrs\.|\bDr\.|\bvs\.|\bNo\.|\bSt\.|\bJr\.|\bSr\.|\bInc\.|\bEsq\.|\betc\.)(?<=[.!?])\s+(?=[A-Z“"])/u', $text) ?: [$text];
+        $paragraphs = [];
+
+        foreach (array_chunk($pieces, 2) as $pair) {
+            $paragraphs[] = implode(' ', $pair);
+        }
+
+        foreach ($paragraphs as $paragraph) {
+            if (force_balance_tags($paragraph) !== $paragraph) {
+                return $match[0];
+            }
+        }
+
+        return implode('', array_map(fn (string $paragraph): string => "<!-- wp:paragraph -->\n<p>{$paragraph}</p>\n<!-- /wp:paragraph -->\n\n", $paragraphs));
+    }, $content);
+}
+
+/** Swap the exporter's image markers for real image blocks, and apply the spelling fixes. */
+function bgl_content(string $content): string
+{
+    $content = bgl_short_paragraphs(strtr($content, BGL_FIXES));
+
+    return (string) preg_replace_callback('/<!--BGLIMG (\{.*?\})-->/', function (array $match): string {
+        $image = json_decode($match[1], true);
+        $id = bgl_media((string) ($image['file'] ?? ''), (string) ($image['alt'] ?? ''));
+
+        if (! $id) {
+            return '';
+        }
+
+        $alt = (string) get_post_meta($id, '_wp_attachment_image_alt', true);
+
+        return bgl_block(
+            'image',
+            ['id' => $id, 'sizeSlug' => 'large', 'linkDestination' => 'none'],
+            '<figure class="wp-block-image size-large"><img src="' . esc_url((string) wp_get_attachment_image_url($id, 'large')) . '" alt="' . esc_attr($alt) . '" class="wp-image-' . $id . "\"/></figure>\n"
+        );
+    }, $content);
+}
+
+/**
+ * Create or update a post by slug. Returns its ID.
+ *
+ * @param  array<string, mixed>  $data  wp_insert_post() fields.
+ */
+function bgl_upsert(array $data, bool $keep_existing = false): int
+{
+    $existing = get_posts([
+        'name' => $data['post_name'],
+        'post_type' => $data['post_type'],
+        'post_status' => ['publish', 'draft', 'pending', 'private'],
+        'post_parent' => $data['post_parent'] ?? 0,
+        'numberposts' => 1,
+        'fields' => 'ids',
+    ]);
+
+    // Pages whose copy was rewritten and approved in the editor carry this flag: never overwrite them.
+    if ($existing && ($keep_existing || get_post_meta((int) $existing[0], '_bgl_keep', true))) {
+        return (int) $existing[0];
+    }
+
+    if ($existing) {
+        $data['ID'] = (int) $existing[0];
+    }
+
+    $id = wp_insert_post(wp_slash($data), true);
+
+    if (is_wp_error($id)) {
+        WP_CLI::error("Could not save {$data['post_name']}: " . $id->get_error_message());
+    }
+
+    update_post_meta($id, '_bgl_imported', 1);
+
+    return (int) $id;
+}
+
+$bgl_count = ['posts' => 0, 'pages' => 0, 'attorneys' => 0];
+
+/* ---------- Site basics and address structure (matches the live site, so no post or page URL changes) ---------- */
+global $wp_rewrite;
+$wp_rewrite->set_permalink_structure('/%category%/%postname%/');
+$wp_rewrite->set_category_base('news');
+update_option('blogname', sanitize_text_field($bgl['site']['name']));
+
+/* ---------- Categories ---------- */
+$bgl_terms = [];
+
+foreach ([true, false] as $parents_first) {
+    foreach ($bgl['categories'] as $category) {
+        if (($category['parent'] === '') !== $parents_first) {
+            continue;
+        }
+
+        $term = get_term_by('slug', $category['slug'], 'category');
+        $args_term = ['slug' => $category['slug'], 'parent' => $bgl_terms[$category['parent']] ?? 0];
+
+        if ($term) {
+            wp_update_term($term->term_id, 'category', $args_term + ['name' => $category['name']]);
+            $bgl_terms[$category['slug']] = (int) $term->term_id;
+        } else {
+            $made = wp_insert_term($category['name'], 'category', $args_term);
+            $bgl_terms[$category['slug']] = is_wp_error($made) ? 0 : (int) $made['term_id'];
+        }
+    }
+}
+
+/* ---------- Articles ---------- */
+foreach ($bgl['posts'] as $post) {
+    $id = bgl_upsert([
+        'post_type' => 'post',
+        'post_status' => 'publish',
+        'post_name' => $post['slug'],
+        'post_title' => $post['title'],
+        'post_date' => str_replace('T', ' ', $post['date']),
+        'post_content' => bgl_content($post['content']),
+    ]);
+    wp_set_post_categories($id, array_values(array_filter(array_map(fn (string $slug): int => $bgl_terms[$slug] ?? 0, $post['categories']))));
+
+    if ($thumb = bgl_media($post['featured'])) {
+        set_post_thumbnail($id, $thumb);
+    }
+
+    $bgl_count['posts']++;
+}
+
+/* ---------- Attorneys ---------- */
+$bgl_offices = ['Estate Planning' => 'Lansdale'];
+
+foreach ($bgl['attorneys'] as $attorney) {
+    $id = bgl_upsert([
+        'post_type' => 'attorney',
+        'post_status' => 'publish',
+        'post_name' => $attorney['slug'],
+        'post_title' => $attorney['name'],
+        // The bio's own first sentence becomes the intro under the name and the search description.
+        'post_excerpt' => trim((string) (preg_split('/(?<![\s.(][A-Z]\.)(?<!\bMs\.|\bMr\.|\bMrs\.|\bDr\.)(?<=[.!?])\s+(?=[A-Z])/', trim(wp_strip_all_tags(strtr($attorney['content'], BGL_FIXES))))[0] ?? '')),
+        // The headshot is the featured image, so drop the copy inside the bio text.
+        'post_content' => bgl_content((string) preg_replace('/<!--BGLIMG \{"file": ' . preg_quote(wp_json_encode($attorney['photo']), '/') . '.*?-->\s*/', '', $attorney['content'])),
+    ]);
+
+    if ($photo = bgl_media($attorney['photo'], $attorney['name'])) {
+        set_post_thumbnail($id, $photo);
+    }
+
+    // Card details: only filled when empty, so edits made in the editor are kept.
+    foreach (['bgl_role' => $attorney['role'] ?? '', 'bgl_phone' => $attorney['phone'] ?? '', 'bgl_office' => $bgl_offices[$attorney['role'] ?? ''] ?? 'Wyomissing'] as $key => $value) {
+        if ($value !== '' && get_post_meta($id, $key, true) === '') {
+            update_post_meta($id, $key, sanitize_text_field($value));
+        }
+    }
+
+    $bgl_count['attorneys']++;
+}
+
+/* ---------- Pages ---------- */
+$bgl_pages = array_column($bgl['pages'], null, 'slug');
+$bgl_ids = [];
+$bgl_page = function (string $slug, string $content, array $extra = [], bool $keep = false) use (&$bgl_pages, &$bgl_ids, &$bgl_count): int {
+    $id = bgl_upsert($extra + [
+        'post_type' => 'page',
+        'post_status' => 'publish',
+        'post_name' => $slug,
+        'post_title' => $bgl_pages[$slug]['title'] ?? ucfirst($slug),
+        'post_content' => $content,
+    ], $keep);
+    $bgl_ids[$slug] = $id;
+    $bgl_count['pages']++;
+
+    return $id;
+};
+
+// Practice areas: the intro, then one card per area.
+$bgl_icons = ['special-education' => 'book', 'bullying' => 'shield', 'discipline' => 'document', 'truancy' => 'calendar', 'advocacy' => 'chat', 'juvenile-justice' => 'person'];
+$bgl_cards = $bgl['practice_cards'];
+$bgl_listed = array_map(fn (array $card): string => basename(untrailingslashit($card['url'])), $bgl_cards);
+
+foreach ($bgl['pages'] as $page) {
+    // A practice page the live overview leaves out still gets a card, using its own first sentence.
+    if ($page['parent'] === 'practice-areas' && ! in_array($page['slug'], $bgl_listed, true)) {
+        $text = wp_strip_all_tags($page['content']);
+        $bgl_cards[] = ['title' => $page['title'], 'text' => trim((string) preg_split('/(?<=[.!?])\s/', trim($text))[0]), 'url' => $page['path']];
+    }
+}
+
+$bgl_card_blocks = '';
+
+foreach ($bgl_cards as $card) {
+    $bgl_card_blocks .= bgl_block('bgl/card', [
+        'title' => $card['title'],
+        'text' => strtr($card['text'], BGL_FIXES),
+        'linkText' => 'Learn more',
+        'url' => $card['url'],
+        'icon' => $bgl_icons[basename(untrailingslashit($card['url']))] ?? 'check',
+    ]);
+}
+
+$bgl_practice = $bgl_page('practice-areas', bgl_paragraph(esc_html($bgl['practice_intro'])) . bgl_block('bgl/cards', [], $bgl_card_blocks));
+
+if ($thumb = bgl_media('practice-areas-2-featured-image.jpg')) {
+    set_post_thumbnail($bgl_practice, $thumb);
+}
+
+// "How it works": the same three steps as the home page, reused word for word.
+$bgl_steps = '';
+$bgl_find = function (array $blocks) use (&$bgl_find, &$bgl_steps): void {
+    foreach ($blocks as $block) {
+        if ($block['blockName'] === 'bgl/steps' && $bgl_steps === '') {
+            $bgl_steps = serialize_block($block) . "\n";
+        }
+
+        $bgl_find($block['innerBlocks'] ?? []);
+    }
+};
+$bgl_front = get_post((int) get_option('page_on_front'));
+$bgl_find($bgl_front ? parse_blocks($bgl_front->post_content) : []);
+
+// Each practice area: the live copy, on the template with the sidebar.
+foreach ($bgl['pages'] as $page) {
+    if ($page['parent'] !== 'practice-areas') {
+        continue;
+    }
+
+    // After the copy: how a consultation works, then articles on the topic (or the newest ones).
+    $more = ($bgl_steps !== '' ? bgl_heading('How it works') . $bgl_steps : '')
+        . bgl_heading('Related articles')
+        . bgl_block('bgl/latest-posts', ['count' => 3] + (isset($bgl_terms[$page['slug']]) ? ['category' => $page['slug']] : []));
+    // The one-line summary from the live overview page becomes the intro under the page title.
+    $summary = '';
+
+    foreach ($bgl_cards as $card) {
+        if (basename(untrailingslashit($card['url'])) === $page['slug'] && in_array($page['slug'], $bgl_listed, true)) {
+            $summary = strtr($card['text'], BGL_FIXES);
+        }
+    }
+
+    $id = $bgl_page($page['slug'], bgl_content($page['content']) . $more, ['post_parent' => $bgl_practice, 'post_excerpt' => $summary]);
+    update_post_meta($id, '_wp_page_template', 'template-sidebar.blade.php');
+
+    // The juvenile justice photo (hands through cell bars) is left out on purpose.
+    if ($page['slug'] !== 'juvenile-justice' && ($thumb = bgl_media($page['slug'] . '-featured-image.jpg'))) {
+        set_post_thumbnail($id, $thumb);
+    }
+}
+
+// About: the live copy up to the team heading, then the attorney cards.
+$bgl_about_parts = explode('<!-- wp:heading -->' . "\n" . '<h2 class="wp-block-heading">Meet Our Attorneys</h2>', $bgl_pages['about']['content']);
+$bgl_about = $bgl_page('about', bgl_content($bgl_about_parts[0]) . bgl_heading('Meet Our Attorneys') . bgl_block('bgl/attorneys'));
+
+// Old pandemic page: kept as a draft until the firm decides. See the redirect list in docs/migration.md.
+$bgl_page('covid-19', bgl_content($bgl_pages['covid-19']['content']), ['post_parent' => $bgl_about, 'post_status' => 'draft']);
+$bgl_page('privacy-policy', bgl_content($bgl_pages['privacy-policy']['content']));
+
+// Contact, blog and home: made only when missing.
+$bgl_offices_block = bgl_block(
+    'bgl/offices',
+    [],
+    bgl_block('bgl/office', ['name' => 'Wyomissing', 'practice' => 'Special education and school law', 'address' => 'RE/MAX Building, 1290 Broadcasting Road, Suite 4<br>Wyomissing, PA 19610', 'phone' => '(610) 750-5565', 'fax' => '(610) 750-5575', 'hours' => 'Mon to Fri 8:30 AM to 6:00 PM, Sat 9:00 AM to 1:00 PM'])
+    . bgl_block('bgl/office', ['name' => 'Lansdale', 'practice' => 'Estate planning', 'address' => '1690 Sumneytown Pike, Suite 250<br>Lansdale, PA', 'phone' => '(267) 217-3810'])
+);
+$bgl_contact = $bgl_page('contact', bgl_heading('Ask for a free consultation') . bgl_block('bgl/contact-form') . $bgl_offices_block, [], true);
+$bgl_news = $bgl_page('news', '', [], true);
+$bgl_home = $bgl_page('home', bgl_block('bgl/hero', [], bgl_block('bgl/doors', [], '')) . bgl_block('bgl/section', ['align' => 'full'], bgl_heading('Practice Areas') . bgl_block('bgl/cards', [], $bgl_card_blocks)), [], true);
+
+update_option('show_on_front', 'page');
+update_option('page_on_front', $bgl_home);
+update_option('page_for_posts', $bgl_news);
+
+// The testimonial on the home page: put in the client's words, exactly as published.
+if (! empty($bgl['testimonials'][0]['quote'])) {
+    $home = get_post($bgl_home);
+    $blocks = parse_blocks($home->post_content);
+    $fill = function (array &$list) use (&$fill, $bgl): bool {
+        $changed = false;
+
+        foreach ($list as &$block) {
+            if ($block['blockName'] === 'bgl/testimonial' && str_starts_with((string) ($block['attrs']['quote'] ?? '['), '[')) {
+                $block['attrs']['quote'] = $bgl['testimonials'][0]['quote'];
+                $block['attrs']['name'] = $bgl['testimonials'][0]['name'];
+                $changed = true;
+            }
+
+            if (! empty($block['innerBlocks'])) {
+                $changed = $fill($block['innerBlocks']) || $changed;
+            }
+        }
+
+        return $changed;
+    };
+
+    if ($fill($blocks)) {
+        wp_update_post(wp_slash(['ID' => $bgl_home, 'post_content' => serialize_blocks($blocks)]));
+    }
+}
+
+/* ---------- Logo and site icon ---------- */
+if (! get_theme_mod('custom_logo') && ($logo = bgl_media($bgl['site']['logo'], $bgl['site']['name']))) {
+    set_theme_mod('custom_logo', $logo);
+}
+
+if (! get_option('site_icon') && ($icon = bgl_media('cropped-FaviconLogo.png'))) {
+    update_option('site_icon', $icon);
+}
+
+/* ---------- Menus ---------- */
+$bgl_menu = function (string $name, array $items): int {
+    $menu = wp_get_nav_menu_object($name);
+
+    if ($menu) {
+        return (int) $menu->term_id; // already set up: leave the editor's version alone
+    }
+
+    $menu_id = wp_create_nav_menu($name);
+
+    foreach ($items as $item) {
+        wp_update_nav_menu_item($menu_id, 0, is_int($item)
+            ? ['menu-item-object-id' => $item, 'menu-item-object' => 'page', 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish']
+            : ['menu-item-title' => $item[0], 'menu-item-url' => home_url($item[1]), 'menu-item-type' => 'custom', 'menu-item-status' => 'publish']);
+    }
+
+    return (int) $menu_id;
+};
+
+$bgl_main = $bgl_menu('Main menu', [$bgl_practice, ['Attorneys', '/attorneys/'], $bgl_about, ['Resources', '/news/'], $bgl_contact]);
+$bgl_areas = $bgl_menu('Practice areas', array_values(array_filter(array_map(fn (array $card): int => $bgl_ids[basename(untrailingslashit($card['url']))] ?? 0, $bgl_cards))));
+$bgl_firm = $bgl_menu('The firm', [$bgl_about, ['Attorneys', '/attorneys/'], ['Resources', '/news/'], $bgl_contact, $bgl_ids['privacy-policy']]);
+
+/* ---------- Widgets (header, sidebar, footer). Done once; after that the Widgets screen owns them. ---------- */
+if (! get_option('bgl_import_widgets') || in_array('widgets', $args, true)) {
+    $blocks = (array) get_option('widget_block', []);
+    $menus = (array) get_option('widget_nav_menu', []);
+    $areas = (array) get_option('sidebars_widgets', []);
+    $next = max(array_merge([1], array_filter(array_keys($blocks), 'is_int'))) + 1;
+    $next_menu = max(array_merge([1], array_filter(array_keys($menus), 'is_int'))) + 1;
+    $block_widget = function (string $content) use (&$blocks, &$next): string {
+        $blocks[$next] = ['content' => $content];
+
+        return 'block-' . $next++;
+    };
+    $menu_widget = function (string $title, int $menu) use (&$menus, &$next_menu): string {
+        $menus[$next_menu] = ['title' => $title, 'nav_menu' => $menu];
+
+        return 'nav_menu-' . $next_menu++;
+    };
+    $talk = bgl_block('bgl/panel', [], bgl_heading('Talk to us. The first consultation is free.') . bgl_paragraph('School matter? Call Wyomissing at <a href="tel:+16107505565">(610) 750-5565</a>. Estate planning? Call Lansdale at <a href="tel:+12672173810">(267) 217-3810</a>.') . bgl_button('Free consultation', '/contact/'));
+
+    // Starter widgets WordPress adds to a new site (search, recent comments, archives) are set aside, not deleted.
+    $areas['wp_inactive_widgets'] = array_merge($areas['wp_inactive_widgets'] ?? [], $areas['sidebar-primary'] ?? []);
+    // The firm's motto, kept from the current header, then one phone line per service.
+    $motto = "<!-- wp:quote -->\n<blockquote class=\"wp-block-quote\"><!-- wp:paragraph -->\n<p>“A Child Miseducated is a Child Lost”</p>\n<!-- /wp:paragraph --><cite>John F. Kennedy</cite></blockquote>\n<!-- /wp:quote -->\n";
+    $areas['header-utility'] = [
+        $block_widget($motto),
+        $block_widget(bgl_paragraph('Special Education <a href="tel:+16107505565">(610) 750-5565</a>')),
+        $block_widget(bgl_paragraph('Estate Planning <a href="tel:+12672173810">(267) 217-3810</a>')),
+    ];
+    $areas['header-navigation'] = ! empty($areas['header-navigation']) ? $areas['header-navigation'] : [$menu_widget('', $bgl_main)];
+    $areas['header-cta'] = [$block_widget(bgl_button('Free consultation', '/contact/'))];
+    $areas['sidebar-primary'] = [$block_widget(bgl_block('bgl/toc')), $block_widget($talk)];
+    // Footer "About Us": the same words as the current site's footer.
+    $areas['footer-1'] = [$block_widget(
+        bgl_heading('About Us')
+        . bgl_paragraph('Bradley Goldsmith Law, LLC specializes in educational services for children. The firm provides outstanding legal assistance and advocacy to families with educationally related needs in Pennsylvania.')
+        . bgl_paragraph('<a href="mailto:info@bradleygoldsmithlaw.com">info@bradleygoldsmithlaw.com</a>')
+    )];
+    $areas['footer-2'] = [$menu_widget('Practice areas', $bgl_areas)];
+    $areas['footer-3'] = [$menu_widget('The firm', $bgl_firm)];
+    // Locations: each office is labelled with the service it handles.
+    $areas['footer-4'] = [$block_widget(
+        bgl_heading('Locations')
+        . bgl_paragraph('<strong>Special Education</strong><br>RE/MAX Building, 1290 Broadcasting Road, Suite 4<br>Wyomissing, PA 19610<br>Phone <a href="tel:+16107505565">(610) 750-5565</a><br>Fax (610) 750-5575')
+        . bgl_paragraph('<strong>Estate Planning</strong><br>1690 Sumneytown Pike, Suite 250<br>Lansdale, PA<br>Phone <a href="tel:+12672173810">(267) 217-3810</a>')
+    )];
+    $areas['footer-legal'] = [$block_widget(bgl_block('bgl/copyright')), $block_widget(bgl_paragraph('<a href="/privacy-policy/">Privacy Policy</a>'))];
+
+    // Drop widgets from an earlier run that no area uses any more.
+    $used = array_merge(...array_values(array_filter($areas, 'is_array')));
+
+    foreach (array_keys($blocks) as $number) {
+        if (is_int($number) && ! in_array('block-' . $number, $used, true)) {
+            unset($blocks[$number]);
+        }
+    }
+
+    foreach (array_keys($menus) as $number) {
+        if (is_int($number) && ! in_array('nav_menu-' . $number, $used, true)) {
+            unset($menus[$number]);
+        }
+    }
+
+    update_option('widget_block', $blocks);
+    update_option('widget_nav_menu', $menus);
+    update_option('sidebars_widgets', $areas);
+    update_option('bgl_import_widgets', 1, false);
+}
+
+/* ---------- Theme settings: form page and the call bar ---------- */
+$bgl_settings = \App\settings();
+$bgl_settings['consult_page'] = $bgl_settings['consult_page'] ?: $bgl_contact;
+
+if ($bgl_settings['call_1_phone'] === '' && $bgl_settings['call_2_phone'] === '') {
+    $bgl_settings = ['call_1_label' => 'Wyomissing', 'call_1_phone' => '(610) 750-5565', 'call_2_label' => 'Lansdale', 'call_2_phone' => '(267) 217-3810'] + $bgl_settings;
+}
+
+update_option('bgl_settings', \App\sanitize_settings($bgl_settings));
+
+/* ---------- Optional clean-up: sample content and earlier placeholders go to the trash (recoverable) ---------- */
+if ($bgl_clean) {
+    $leftovers = get_posts([
+        'post_type' => ['post', 'page'],
+        'post_status' => ['publish', 'draft'],
+        'numberposts' => -1,
+        'fields' => 'ids',
+        'meta_query' => [['key' => '_bgl_imported', 'compare' => 'NOT EXISTS']], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+    ]);
+
+    foreach ($leftovers as $leftover) {
+        if (! in_array((int) $leftover, [$bgl_home, $bgl_news, $bgl_contact], true) && ! get_post_meta($leftover, '_bgl_source', true)) {
+            wp_trash_post($leftover);
+            WP_CLI::log('Moved to trash: ' . get_the_title($leftover));
+        }
+    }
+}
+
+flush_rewrite_rules();
+WP_CLI::success(sprintf('%d articles, %d pages, %d attorneys imported.', $bgl_count['posts'], $bgl_count['pages'], $bgl_count['attorneys']));

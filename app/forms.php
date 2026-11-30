@@ -15,16 +15,6 @@ use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 
-/** Choices for "What do you need help with?": value => label. */
-function consultation_areas(): array
-{
-    return [
-        'school' => __('A school or special education issue', 'sage'),
-        'estate' => __('Estate planning', 'sage'),
-        'unsure' => __('I am not sure', 'sage'),
-    ];
-}
-
 /**
  * Sign the time the form was rendered, so a bot cannot fake how long it waited.
  *
@@ -47,10 +37,8 @@ add_action('rest_api_init', function (): void {
         // Public on purpose: anyone may ask for a consultation. Abuse checks are in the callback.
         'permission_callback' => '__return_true',
         'args' => [
-            'name' => ['type' => 'string', 'required' => true, 'sanitize_callback' => 'sanitize_text_field'],
-            'contact' => ['type' => 'string', 'required' => true, 'sanitize_callback' => 'sanitize_text_field'],
-            'area' => ['type' => 'string', 'default' => 'unsure', 'enum' => array_keys(consultation_areas())],
-            'message' => ['type' => 'string', 'default' => '', 'sanitize_callback' => 'sanitize_textarea_field'],
+            // Answers keyed by field key. The fields themselves come from Theme Settings, never from the request.
+            'fields' => ['type' => 'object', 'default' => []],
             'website' => ['type' => 'string', 'default' => '', 'sanitize_callback' => 'sanitize_text_field'],
             'ts' => ['type' => 'integer', 'default' => 0],
             'sig' => ['type' => 'string', 'default' => '', 'sanitize_callback' => 'sanitize_text_field'],
@@ -92,22 +80,63 @@ function handle_consultation(WP_REST_Request $request)
         return new WP_Error('bgl_form_limit', __('Too many requests. Please call the office instead.', 'sage'), ['status' => 429]);
     }
 
-    $name = (string) $request->get_param('name');
-    $contact = (string) $request->get_param('contact');
-    $message = mb_substr((string) $request->get_param('message'), 0, 3000);
-    $areas = consultation_areas();
-    $area = (string) $request->get_param('area');
+    $submitted = (array) $request->get_param('fields');
+    $settings = settings();
     $errors = [];
+    $lines = [];
+    $replyTo = '';
+    $name = '';
+    $area = 'school';
 
-    if ($name === '' || mb_strlen($name) > 120) {
-        $errors['name'] = __('Enter your name.', 'sage');
-    }
+    foreach (form_fields() as $field) {
+        $raw = $submitted[$field['key']] ?? '';
+        $raw = is_scalar($raw) ? (string) $raw : '';
+        $value = $field['type'] === 'textarea' ? mb_substr(sanitize_textarea_field($raw), 0, 3000) : mb_substr(sanitize_text_field($raw), 0, 200);
+        $digits = strlen(preg_replace('/\D+/', '', $value) ?? '');
+        $isPhone = $digits >= 10 && $digits <= 15;
 
-    $isEmail = (bool) is_email($contact);
-    $digits = strlen(preg_replace('/\D+/', '', $contact) ?? '');
+        if ($field['type'] === 'checkbox') {
+            $value = $value !== '' ? __('Yes', 'sage') : '';
+        }
 
-    if (! $isEmail && ($digits < 10 || $digits > 15)) {
-        $errors['contact'] = __('Enter a phone number with area code, or an email address.', 'sage');
+        if ($value === '') {
+            if ($field['required']) {
+                $errors[$field['key']] = __('Fill in this field.', 'sage');
+            }
+
+            $lines[] = $field['label'] . ': ' . __('(empty)', 'sage');
+
+            continue;
+        }
+
+        // Each kind of field has its own check.
+        $problem = match ($field['type']) {
+            'email' => is_email($value) ? '' : __('Enter an email address, like name@example.com.', 'sage'),
+            'tel' => $isPhone ? '' : __('Enter a phone number with area code.', 'sage'),
+            'contact' => is_email($value) || $isPhone ? '' : __('Enter a phone number with area code, or an email address.', 'sage'),
+            'select', 'radio' => in_array($value, $field['options'], true) ? '' : __('Choose one of the options.', 'sage'),
+            default => '',
+        };
+
+        if ($problem !== '') {
+            $errors[$field['key']] = $problem;
+
+            continue;
+        }
+
+        if ($replyTo === '' && is_email($value)) {
+            $replyTo = sanitize_email($value);
+        }
+
+        if ($name === '' && $field['type'] === 'text') {
+            $name = $value; // the first short text answer names the request in the email subject
+        }
+
+        if (in_array($field['type'], ['select', 'radio'], true) && $settings['estate_answer'] !== '' && $value === $settings['estate_answer']) {
+            $area = 'estate';
+        }
+
+        $lines[] = $field['label'] . ($field['type'] === 'textarea' ? ":\n" : ': ') . $value;
     }
 
     if ($errors) {
@@ -120,24 +149,17 @@ function handle_consultation(WP_REST_Request $request)
      * Where consultation requests are sent. Defaults to the site admin email.
      *
      * @param  string  $recipient  Email address.
-     * @param  string  $area  Chosen legal area: school, estate or unsure.
+     * @param  string  $area  Where the request belongs: school or estate.
      */
     $recipient = (string) apply_filters('bgl_consultation_recipient', get_option('admin_email'), $area);
 
-    $body = implode("\n", [
-        __('New consultation request from the website.', 'sage'),
-        '',
-        __('Name:', 'sage') . ' ' . $name,
-        __('Phone or email:', 'sage') . ' ' . $contact,
-        __('Needs help with:', 'sage') . ' ' . ($areas[$area] ?? $areas['unsure']),
-        '',
-        __('Message:', 'sage'),
-        $message !== '' ? $message : __('(none)', 'sage'),
-    ]);
-
-    $headers = $isEmail ? ['Reply-To: ' . sanitize_email($contact)] : [];
-    /* translators: %s is the visitor's name. */
-    $sent = wp_mail($recipient, sprintf(__('Consultation request from %s', 'sage'), $name), $body, $headers);
+    $body = __('New consultation request from the website.', 'sage') . "\n\n" . implode("\n", $lines);
+    $headers = $replyTo !== '' ? ['Reply-To: ' . $replyTo] : [];
+    $subject = $name !== ''
+        /* translators: %s is the visitor's name. */
+        ? sprintf(__('Consultation request from %s', 'sage'), $name)
+        : __('Consultation request from the website', 'sage');
+    $sent = wp_mail($recipient, $subject, $body, $headers);
 
     if (! $sent) {
         return new WP_Error('bgl_form_mail', __('We could not send your note. Please call the office instead.', 'sage'), ['status' => 500]);

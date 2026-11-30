@@ -514,3 +514,56 @@
   color: #50575e;
   font-size: 13px;
 }
+
+/* Colors tab */
+.bgl-colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.bgl-color {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--bgl-line);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.bgl-color input[type="color"] {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.bgl-color .description {
+  margin: 2px 0 0;
+}
+
+.bgl-list {
+  margin-left: 20px;
+  list-style: disc;
+}
+
+/* Form fields table */
+.bgl-fields {
+  margin-top: 12px;
+}
+
+.bgl-fields td {
+  vertical-align: top;
+}
+
+.bgl-fields__order {
+  width: 70px;
+}
+
+.bgl-fields .regular-text {
+  width: 100%;
+  min-width: 160px;
+}

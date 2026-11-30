@@ -11,3 +11,6 @@ blueprint/
 *.log
 .DS_Store
 Thumbs.db
+
+# Exported client content never belongs in this public repo
+bgl-import/
