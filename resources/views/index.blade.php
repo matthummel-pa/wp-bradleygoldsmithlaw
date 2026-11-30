@@ -1,23 +1,32 @@
 @extends('layouts.app')
 
+{{-- Blog, category, tag and search listings. --}}
 @section('content')
-  @include('partials.page-header')
+  @include('partials.page-band')
 
-  @if (! have_posts())
-    <x-alert type="warning">
-      {!! __('Sorry, no results were found.', 'sage') !!}
-    </x-alert>
+  <div class="site-container listing">
+    @if (is_home() || is_category())
+      <nav class="category-nav" aria-label="{{ __('Categories', 'sage') }}">
+        <ul>
+          {!! wp_list_categories(['title_li' => '', 'echo' => false, 'orderby' => 'name', 'hide_empty' => true]) !!}
+        </ul>
+      </nav>
+    @endif
 
-    {!! get_search_form(false) !!}
-  @endif
+    @if (! have_posts())
+      <p>{{ __('Nothing here yet. Try a different search.', 'sage') }}</p>
+      {!! get_search_form(false) !!}
+    @endif
 
-  @while(have_posts()) @php(the_post())
-    @includeFirst(['partials.content-' . get_post_type(), 'partials.content'])
-  @endwhile
+    <div class="post-grid">
+      @php($first = ! is_paged())
+      @while (have_posts())
+        @php(the_post())
+        @include('partials.content', ['featured' => $first])
+        @php($first = false)
+      @endwhile
+    </div>
 
-  {!! get_the_posts_navigation() !!}
-@endsection
-
-@section('sidebar')
-  @include('sections.sidebar')
+    {!! get_the_posts_pagination(['mid_size' => 1, 'prev_text' => __('Newer articles', 'sage'), 'next_text' => __('Older articles', 'sage')]) !!}
+  </div>
 @endsection

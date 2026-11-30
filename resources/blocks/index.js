@@ -95,6 +95,13 @@ const blocks = {
   },
   'bgl/attorneys': { edit: serverEdit('bgl/attorneys', 'bgl-attorneys'), save: saveNothing },
   'bgl/latest-posts': { edit: serverEdit('bgl/latest-posts', 'bgl-posts'), save: saveNothing },
+  'bgl/contact-form': {
+    edit: serverEdit('bgl/contact-form', 'bgl-form', [
+      ['submitLabel', __('Button label', 'sage')],
+      ['note', __('Privacy note under the button', 'sage')],
+    ]),
+    save: saveNothing,
+  },
   'bgl/testimonial': {
     edit: fieldsEdit({
       className: 'bgl-testimonial',

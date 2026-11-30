@@ -91,3 +91,36 @@ add_filter('bgl_block_data_attorneys', function (array $data): array {
 
     return $data;
 });
+
+/**
+ * Details for one attorney, used by the bio page.
+ *
+ * @param  int  $postId  Attorney post ID.
+ * @return array{role: string, office: string, phone: string, tel: string}
+ */
+function attorney_details(int $postId): array
+{
+    $phone = (string) get_post_meta($postId, 'bgl_phone', true);
+
+    return [
+        'role' => (string) get_post_meta($postId, 'bgl_role', true),
+        'office' => (string) get_post_meta($postId, 'bgl_office', true),
+        'phone' => $phone,
+        'tel' => tel_link($phone),
+    ];
+}
+
+/**
+ * Address of the page with the consultation form.
+ */
+function consultation_url(): string
+{
+    $page = get_page_by_path('contact');
+
+    /**
+     * Change where "Request a consultation" links point.
+     *
+     * @param  string  $url  Page address.
+     */
+    return (string) apply_filters('bgl_consultation_url', $page ? get_permalink($page) : home_url('/contact/'));
+}

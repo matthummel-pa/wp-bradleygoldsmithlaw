@@ -131,4 +131,430 @@
     border-block-start: 1px solid var(--color-deep-blue);
     font-size: 0.9375rem;
   }
+
+  /* ---------- Page header band ---------- */
+  .page-band {
+    position: relative;
+    padding-block: 4rem;
+    overflow: hidden;
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .page-band__rings {
+    position: absolute;
+    inset-block-start: -16rem;
+    inset-inline-end: -11rem;
+    width: 56rem;
+    color: var(--color-blue);
+  }
+
+  .page-band__rings svg {
+    width: 100%;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  .page-band__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.875rem;
+  }
+
+  .page-band__inner--split {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 2rem 3.5rem;
+  }
+
+  .page-band__text {
+    display: flex;
+    flex: 1 1 30rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.875rem;
+  }
+
+  .page-band__title {
+    margin: 0;
+    color: var(--color-white);
+    font-size: var(--text-3xl);
+    font-weight: 700;
+  }
+
+  .page-band__lead {
+    max-width: 39rem;
+    color: var(--color-tint);
+    font-size: var(--text-lg);
+  }
+
+  .page-band__lead p {
+    margin: 0;
+  }
+
+  .page-band__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block-start: 0.5rem;
+  }
+
+  .page-band__portrait {
+    flex: 0 1 18.75rem;
+    aspect-ratio: 1;
+    margin-inline: auto;
+  }
+
+  .page-band__portrait img {
+    width: 100%;
+    height: 100%;
+    border: 6px solid var(--color-white);
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  /* ---------- Breadcrumbs ---------- */
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9375rem;
+    list-style: none;
+  }
+
+  .crumbs li:not(:last-child)::after {
+    margin-inline-start: 0.5rem;
+    content: "/";
+  }
+
+  .crumbs :is(a, span) {
+    display: inline-block;
+    padding-block: 0.5rem;
+  }
+
+  .page-band .crumbs {
+    color: var(--color-mist);
+  }
+
+  .page-band .crumbs a {
+    color: var(--color-white);
+  }
+
+  /* ---------- Page and article content (core blocks) ---------- */
+  .entry-content {
+    padding-block: 4rem 6rem;
+  }
+
+  /* Plain blocks sit in a readable column; wide and full-width blocks break out of it. */
+  .entry-content > * {
+    max-width: 46rem;
+    margin-inline: auto;
+    padding-inline: 2rem;
+  }
+
+  .entry-content > .alignwide,
+  .entry-content > :is(.bgl-cards, .bgl-attorneys, .bgl-posts, .bgl-panel, .bgl-offices, .bgl-steps, .bgl-facts) {
+    max-width: 75rem;
+  }
+
+  .entry-content > .alignfull {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  .entry-content > * + * {
+    margin-block-start: 1.5rem;
+  }
+
+  .entry-content > :is(h2, h3) {
+    margin-block-start: 3rem;
+  }
+
+  .entry-content > h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .entry-content > h3 {
+    font-size: var(--text-xl);
+  }
+
+  .entry-content > .alignfull + .alignfull,
+  .entry-content > .alignfull:first-child {
+    margin-block-start: 0;
+  }
+
+  .entry-content:has(> .alignfull:first-child) {
+    padding-block-start: 0;
+  }
+
+  .entry-content:has(> .alignfull:last-child) {
+    padding-block-end: 0;
+  }
+
+  .entry-content--article {
+    font-size: 1.1875rem;
+    line-height: 1.7;
+  }
+
+  .entry-content :is(ul, ol):not([class]) {
+    padding-inline-start: 3.5rem;
+  }
+
+  .entry-content li + li {
+    margin-block-start: 0.5rem;
+  }
+
+  .entry-content blockquote {
+    padding-block: 0.5rem;
+    border-inline-start: 6px solid var(--color-blue);
+    color: var(--color-deep-blue);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    line-height: 1.4;
+  }
+
+  .entry-content blockquote > * {
+    padding-inline-start: 1.75rem;
+  }
+
+  .entry-content details {
+    border-block: 1px solid var(--color-mist);
+  }
+
+  .entry-content details + details {
+    margin-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .entry-content summary {
+    padding-block: 1.125rem;
+    color: var(--color-deep-blue);
+    font-size: 1.25rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* ---------- Single article ---------- */
+  .article__header {
+    padding-block: 3.5rem;
+    background: var(--color-tint);
+  }
+
+  .article__header-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .article__header .crumbs {
+    color: var(--color-slate);
+  }
+
+  .article__title {
+    max-width: 54rem;
+    margin: 0;
+    font-size: var(--text-3xl);
+    font-weight: 700;
+  }
+
+  .article__byline {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .article__avatar,
+  .author-box__avatar {
+    border-radius: 50%;
+  }
+
+  .article__dates {
+    display: block;
+    color: var(--color-slate);
+    font-size: 0.9375rem;
+  }
+
+  .article__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    max-width: 46rem;
+    padding-block-end: 6rem;
+  }
+
+  .author-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.75rem;
+    border-radius: 1.25rem;
+    background: var(--color-white);
+    box-shadow: 0 0.375rem 1.5rem rgb(14 53 87 / 0.1);
+  }
+
+  .author-box__name {
+    margin: 0 0 0.375rem;
+    font-size: 1.375rem;
+  }
+
+  .author-box p {
+    margin: 0;
+    font-size: 1.0625rem;
+  }
+
+  .post-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.25rem;
+  }
+
+  .post-nav__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.25rem;
+    border-radius: 1rem;
+    background: var(--color-tint);
+  }
+
+  .post-nav__item--next {
+    text-align: end;
+  }
+
+  .post-nav__item span {
+    color: var(--color-slate);
+    font-size: 0.875rem;
+  }
+
+  .post-nav__item a {
+    font-weight: 700;
+  }
+
+  /* ---------- Blog and archive listings ---------- */
+  .listing {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    padding-block: 3.5rem 6rem;
+  }
+
+  .category-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .category-nav a {
+    display: block;
+    padding: 0.625rem 1.125rem;
+    border-radius: 999px;
+    background: var(--color-tint);
+    color: var(--color-deep-blue);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .category-nav a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+
+  .category-nav .current-cat > a {
+    background: var(--color-deep-blue);
+    color: var(--color-white);
+  }
+
+  .post-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+    gap: 1.75rem;
+  }
+
+  .post-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 1.75rem;
+    border-radius: 1.25rem;
+    background: var(--color-white);
+    box-shadow: 0 0.375rem 1.5rem rgb(14 53 87 / 0.1);
+    transition: transform 0.2s ease;
+  }
+
+  .post-card:is(:hover, :focus-within) {
+    transform: translateY(-0.375rem);
+  }
+
+  .post-card--featured {
+    grid-column: 1 / -1;
+    padding: 2.25rem;
+    background: var(--color-tint);
+    box-shadow: none;
+  }
+
+  .post-card__title {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .post-card--featured .post-card__title {
+    max-width: 40rem;
+    font-size: var(--text-2xl);
+  }
+
+  .post-card__title a {
+    color: var(--color-deep-blue);
+    text-decoration: none;
+  }
+
+  /* The whole card is clickable through one real link, so there is a single tab stop per card. */
+  .post-card__title a::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+  }
+
+  .post-card__excerpt {
+    color: var(--color-slate);
+    font-size: 1.0625rem;
+  }
+
+  .post-card__excerpt p {
+    margin: 0;
+  }
+
+  .pagination .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  .pagination .page-numbers {
+    display: grid;
+    min-width: 3rem;
+    height: 3rem;
+    padding-inline: 1rem;
+    border-radius: 999px;
+    background: var(--color-tint);
+    font-weight: 700;
+    text-decoration: none;
+    place-items: center;
+  }
+
+  .pagination .page-numbers.current {
+    background: var(--color-deep-blue);
+    color: var(--color-white);
+  }
 }

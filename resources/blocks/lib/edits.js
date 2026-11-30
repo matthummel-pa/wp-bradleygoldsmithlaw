@@ -134,18 +134,44 @@ export function fieldsEdit({ className, tagName = 'div', fields, hasIcon = false
 }
 
 /**
- * Edit component for a block whose content is pulled from the site (attorneys, articles).
- * It shows the same markup the front end gets, rendered by the server.
+ * Edit component for a block rendered by the server (attorneys, articles, the form).
+ * It shows the same markup the front end gets.
  *
- * @param {string} block     Block name.
- * @param {string} className Wrapper class.
+ * @param {string} block      Block name.
+ * @param {string} className  Wrapper class.
+ * @param {Array}  [controls] Optional sidebar text settings as [attribute, label].
  * @return {Function} Edit component.
  */
-export function serverEdit(block, className) {
-  return function Edit({ attributes }) {
+export function serverEdit(block, className, controls = []) {
+  return function Edit({ attributes, setAttributes }) {
     // The preview is not clickable, so links and popups cannot take the editor away from the page.
-    const blockProps = useBlockProps({ className: `${className}-preview`, inert: 'true' });
+    const blockProps = useBlockProps({ className: `${className}-preview` });
 
-    return el('div', blockProps, el(ServerSideRender, { block, attributes }));
+    return el(
+      Fragment,
+      null,
+      controls.length
+        ? el(
+            InspectorControls,
+            null,
+            el(
+              PanelBody,
+              { title: __('Settings', 'sage') },
+              controls.map(([key, label]) =>
+                el(TextControl, {
+                  key,
+                  label,
+                  value: attributes[key],
+                  onChange: (value) => setAttributes({ [key]: value }),
+                  __nextHasNoMarginBottom: true,
+                  __next40pxDefaultSize: true,
+                })
+              )
+            )
+          )
+        : null,
+      // Only the inner preview is inert, so a click still selects the block itself.
+      el('div', blockProps, el('div', { inert: 'true' }, el(ServerSideRender, { block, attributes })))
+    );
   };
 }

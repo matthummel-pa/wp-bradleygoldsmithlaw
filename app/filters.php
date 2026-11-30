@@ -7,10 +7,9 @@
 namespace App;
 
 /**
- * Add "… Continued" to the excerpt.
+ * End trimmed excerpts with an ellipsis only. Cards already link to the full article,
+ * so a second "Continued" link inside them would be a duplicate for screen readers.
  *
- * @return string
+ * @link https://developer.wordpress.org/reference/hooks/excerpt_more/
  */
-add_filter('excerpt_more', function () {
-    return sprintf(' &hellip; <a href="%s">%s</a>', get_permalink(), __('Continued', 'sage'));
-});
+add_filter('excerpt_more', fn (): string => ' &hellip;');
