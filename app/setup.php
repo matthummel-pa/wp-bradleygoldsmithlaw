@@ -121,6 +121,7 @@ add_action('after_setup_theme', function () {
      * @link https://developer.wordpress.org/reference/functions/add_theme_support/#html5
      */
     add_theme_support('html5', [
+        'navigation-widgets',
         'caption',
         'comment-form',
         'comment-list',
@@ -128,6 +129,17 @@ add_action('after_setup_theme', function () {
         'search-form',
         'script',
         'style',
+    ]);
+
+    /**
+     * Let the firm set its logo in the Customizer.
+     *
+     * @link https://developer.wordpress.org/themes/functionality/custom-logo/
+     */
+    add_theme_support('custom-logo', [
+        'height' => 152,
+        'width' => 152,
+        'flex-width' => true,
     ]);
 
     /**
@@ -139,25 +151,40 @@ add_action('after_setup_theme', function () {
 }, 20);
 
 /**
- * Register the theme sidebars.
+ * Register the widget areas.
+ *
+ * Navigation, sidebar and footer items are all widgets, so the firm manages them
+ * under Appearance > Widgets without touching templates.
+ *
+ * @link https://developer.wordpress.org/reference/functions/register_sidebar/
  *
  * @return void
  */
 add_action('widgets_init', function () {
     $config = [
-        'before_widget' => '<section class="widget %1$s %2$s">',
-        'after_widget' => '</section>',
-        'before_title' => '<h3>',
-        'after_title' => '</h3>',
+        'before_widget' => '<div class="widget %1$s %2$s">',
+        'after_widget' => '</div>',
+        'before_title' => '<h2 class="widget__title">',
+        'after_title' => '</h2>',
     ];
 
-    register_sidebar([
-        'name' => __('Primary', 'sage'),
-        'id' => 'sidebar-primary',
-    ] + $config);
+    $areas = [
+        'header-utility' => [__('Header: top bar', 'sage'), __('Phone numbers, language menu and short notices above the logo.', 'sage')],
+        'header-navigation' => [__('Header: navigation', 'sage'), __('Add a Navigation Menu widget for the main menu.', 'sage')],
+        'header-cta' => [__('Header: button', 'sage'), __('The Free consultation button beside the menu.', 'sage')],
+        'sidebar-primary' => [__('Sidebar', 'sage'), __('Shown beside pages and posts that use a sidebar.', 'sage')],
+        'footer-1' => [__('Footer: column 1', 'sage'), __('Firm name and tagline.', 'sage')],
+        'footer-2' => [__('Footer: column 2', 'sage'), __('Practice area links.', 'sage')],
+        'footer-3' => [__('Footer: column 3', 'sage'), __('Firm links.', 'sage')],
+        'footer-4' => [__('Footer: column 4', 'sage'), __('Office phone numbers and email.', 'sage')],
+        'footer-legal' => [__('Footer: bottom bar', 'sage'), __('Copyright line and privacy link.', 'sage')],
+    ];
 
-    register_sidebar([
-        'name' => __('Footer', 'sage'),
-        'id' => 'sidebar-footer',
-    ] + $config);
+    foreach ($areas as $id => [$name, $description]) {
+        register_sidebar([
+            'name' => $name,
+            'id' => $id,
+            'description' => $description,
+        ] + $config);
+    }
 });

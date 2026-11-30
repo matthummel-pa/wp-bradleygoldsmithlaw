@@ -1,11 +1,34 @@
-<header class="banner">
-  <a class="brand" href="{{ home_url('/') }}">
-    {!! $siteName !!}
-  </a>
-
-  @if (has_nav_menu('primary_navigation'))
-    <nav class="nav-primary" aria-label="{{ wp_get_nav_menu_name('primary_navigation') }}">
-      {!! wp_nav_menu(['theme_location' => 'primary_navigation', 'menu_class' => 'nav', 'echo' => false]) !!}
-    </nav>
+<header class="site-header">
+  @if (is_active_sidebar('header-utility'))
+    <div class="site-header__utility">
+      <div class="site-container site-header__row">
+        @php(dynamic_sidebar('header-utility'))
+      </div>
+    </div>
   @endif
+
+  <div class="site-container site-header__row site-header__main">
+    <a class="site-brand" href="{{ home_url('/') }}" rel="home">
+      @if (has_custom_logo())
+        {!! wp_get_attachment_image(get_theme_mod('custom_logo'), 'medium', false, ['class' => 'site-brand__logo', 'alt' => '']) !!}
+      @endif
+      <span class="site-brand__name">{!! $siteName !!}</span>
+    </a>
+
+    @if (is_active_sidebar('header-navigation'))
+      <div class="site-header__nav">
+        @php(dynamic_sidebar('header-navigation'))
+      </div>
+    @elseif (has_nav_menu('primary_navigation'))
+      <nav class="site-header__nav" aria-label="{{ wp_get_nav_menu_name('primary_navigation') }}">
+        {!! wp_nav_menu(['theme_location' => 'primary_navigation', 'menu_class' => 'menu', 'container' => false, 'echo' => false]) !!}
+      </nav>
+    @endif
+
+    @if (is_active_sidebar('header-cta'))
+      <div class="site-header__cta">
+        @php(dynamic_sidebar('header-cta'))
+      </div>
+    @endif
+  </div>
 </header>

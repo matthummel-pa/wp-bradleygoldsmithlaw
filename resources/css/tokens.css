@@ -1,0 +1,32 @@
+/*
+ * Design tokens for Bradley Goldsmith Law.
+ * Imported by app.css (front end) and editor.css (block editor) so both match.
+ * Colors come from the firm's existing brand palette; contrast ratios are in docs/project-brief.md.
+ */
+@import "@fontsource-variable/vollkorn";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+
+@theme static {
+  /* Replace Tailwind's default palette so only brand colors reach utilities and theme.json. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-blue: #1569ae; /* links, primary buttons: 5.73:1 on white */
+  --color-deep-blue: #154d80; /* headings: 8.73:1 on white */
+  --color-navy: #0e3557; /* dark bands, footer: 12.61:1 with white text */
+  --color-mist: #b6c9db; /* borders and decoration only, never text on white */
+  --color-tint: #eaf0f6; /* pale section background */
+  --color-gold: #fdd247; /* CTA fill with navy text only: 8.70:1 */
+  --color-ink: #2b2f33; /* body text: 13.5:1 on white */
+  --color-slate: #5e6b78; /* muted text: 5.45:1 on white */
+
+  --font-heading: "Vollkorn Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Fluid type scale: readable 18px body, headings scale with the viewport. */
+  --text-base: 1.125rem;
+  --text-lg: clamp(1.1875rem, 1.1rem + 0.4vw, 1.3125rem);
+  --text-xl: clamp(1.4375rem, 1.3rem + 0.7vw, 1.75rem);
+  --text-2xl: clamp(1.75rem, 1.5rem + 1.2vw, 2.375rem);
+  --text-3xl: clamp(2.125rem, 1.7rem + 2.2vw, 3.25rem);
+  --text-4xl: clamp(2.375rem, 1.8rem + 3vw, 4.25rem);
+}

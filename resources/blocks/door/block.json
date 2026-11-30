@@ -1,0 +1,20 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/door",
+  "title": "Pathway door",
+  "category": "bgl",
+  "icon": "admin-links",
+  "description": "One large link card: who it is for, what it covers, and which office handles it.",
+  "textdomain": "sage",
+  "parent": ["bgl/doors"],
+  "attributes": {
+    "title": { "type": "string", "default": "" },
+    "text": { "type": "string", "default": "" },
+    "label": { "type": "string", "default": "" },
+    "note": { "type": "string", "default": "" },
+    "url": { "type": "string", "default": "" },
+    "variant": { "type": "string", "enum": ["primary", "light"], "default": "primary" }
+  },
+  "supports": { "html": false, "reusable": false }
+}

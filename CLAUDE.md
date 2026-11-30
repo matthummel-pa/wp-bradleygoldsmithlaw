@@ -16,11 +16,16 @@ health check → auto-rollback if unhealthy. Roll back by hand: Actions → Depl
 - Local WP: `bash ~/code/ai-dev-standards-playbook/scripts/wp-local.sh up` (WordPress Studio). After Blade edits: `wp-local.sh clear`. HMR: `wp-local.sh dev`.
 
 ## Project facts and hard no's
-- TODO: where visitor copy lives (field registry, ACF, wp-admin).
-- TODO: dark-mode class, design tokens file, anything agents must not change.
+- Client facts (NAP, attorneys, brand colors, URL map, decisions): `docs/project-brief.md`. Lines marked CONFIRM are unverified; never publish them as fact.
+- Every page section is a real block: core blocks, or custom blocks built in this theme (`block.json`, Tailwind, rendered through Blade). No Custom HTML blocks and no hard-coded section markup or copy in templates. Blade holds layout and UI chrome only.
+- Design tokens: `resources/css/tokens.css` (brand palette, Vollkorn headings, Atkinson Hyperlegible Next body). No dark mode.
+- Gold (`#fdd247`) is a fill with navy text only. Mist (`#b6c9db`) is never text on white.
+- WCAG 2.2 AA, RTL-ready (logical properties), every page translatable. Languages are built into the theme, no multilingual plugin.
+- SEO plugin is Rank Math. No page builders. Keep the current logo unchanged.
+- Never invent metrics, testimonials, awards or client names. The repo is public: no credentials or client correspondence.
 
 ## Reference docs
-Official sources and the verify-before-coding rule: `doc-references` skill (playbook). Project-specific docs: TODO.
+Official sources and the verify-before-coding rule: `doc-references` skill (playbook). Project-specific docs: `docs/project-brief.md`.
 
 ## Ask first
 DNS, PHP version, production database writes, deleting content/users/plugins, spending money, secrets.
