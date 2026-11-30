@@ -18,6 +18,7 @@ export default defineConfig({
         'resources/js/app.js',
         'resources/css/editor.css',
         'resources/css/admin.css',
+        'resources/js/admin-fonts.js',
         'resources/js/editor.js',
       ],
       refresh: true,

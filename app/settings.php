@@ -16,9 +16,44 @@ use Illuminate\Support\Facades\Vite;
 function settings_tabs(): array
 {
     return [
-        'languages' => __('Languages', 'sage'),
+        'fonts' => __('Fonts', 'sage'),
         'form' => __('Consultation form', 'sage'),
+        'languages' => __('Languages', 'sage'),
     ];
+}
+
+/**
+ * The tabs in the menu, in two groups: the steps to finish before launch (they count toward
+ * progress) and the features that can be switched on any time.
+ *
+ * @return array<string, array{0: string, 1: string[]}> Group key => [label, tab keys].
+ */
+function settings_groups(): array
+{
+    return [
+        'setup' => [__('Set up your site', 'sage'), ['fonts', 'form']],
+        'more' => [__('Features and services', 'sage'), ['languages']],
+    ];
+}
+
+/**
+ * Tabs that have been saved at least once.
+ *
+ * @return string[]
+ */
+function settings_done(): array
+{
+    return array_values(array_intersect(array_keys(settings_tabs()), (array) get_option('bgl_setup_done', [])));
+}
+
+/**
+ * Record that a tab has been saved, so the menu can tick it off.
+ */
+function settings_mark_done(string $tab): void
+{
+    if (array_key_exists($tab, settings_tabs())) {
+        update_option('bgl_setup_done', array_values(array_unique(array_merge(settings_done(), [$tab]))), false);
+    }
 }
 
 /**
@@ -71,6 +106,8 @@ add_action('admin_menu', function (): void {
 add_action('admin_enqueue_scripts', function (string $hook): void {
     if ($hook === 'settings_page_bgl-settings') {
         wp_enqueue_style('bgl-admin', Vite::asset('resources/css/admin.css'), [], null);
+        // Live font preview on the Fonts tab. A script module, loaded only on this screen.
+        wp_enqueue_script_module('bgl-admin-fonts', Vite::asset('resources/js/admin-fonts.js'));
     }
 });
 
@@ -100,6 +137,7 @@ add_action('admin_post_bgl_settings_save', function (): void {
         : ['recipient_school' => $posted['recipient_school'] ?? '', 'recipient_estate' => $posted['recipient_estate'] ?? ''];
 
     update_option('bgl_settings', sanitize_settings(array_merge($current, $changes)));
+    settings_mark_done($tab);
 
     wp_safe_redirect(add_query_arg('notice', 'saved', settings_url($tab)));
     exit;
@@ -136,12 +174,15 @@ function render_settings_page(): void
 
     $tabs = settings_tabs();
     // phpcs:disable WordPress.Security.NonceVerification.Recommended -- navigation and status flags only.
-    $tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'languages';
+    $tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'fonts';
     $saved = isset($_GET['notice']) && sanitize_key(wp_unslash($_GET['notice'])) === 'saved';
     // phpcs:enable
-    $tab = array_key_exists($tab, $tabs) ? $tab : 'languages';
+    $tab = array_key_exists($tab, $tabs) ? $tab : 'fonts';
     $settings = settings();
-    $number = 0;
+    $done = settings_done();
+    $groups = settings_groups();
+    $steps = $groups['setup'][1];
+    $finished = count(array_intersect($steps, $done));
     ?>
     <div class="wrap bgl-admin">
         <header class="bgl-hero">
@@ -153,24 +194,47 @@ function render_settings_page(): void
             <div>
                 <p class="bgl-hero__kicker"><?php echo esc_html(get_bloginfo('name')); ?></p>
                 <h1 class="bgl-hero__title"><?php esc_html_e('Theme Settings', 'sage'); ?></h1>
-                <p class="bgl-hero__intro"><?php esc_html_e('Switch on languages and choose where consultation requests go. Everything can be changed again later.', 'sage'); ?></p>
+                <p class="bgl-hero__intro"><?php esc_html_e('Finish the setup steps, then switch on features whenever you need them. Everything can be changed again later.', 'sage'); ?></p>
             </div>
         </header>
         <hr class="wp-header-end">
 
         <div class="bgl-shell">
             <nav class="bgl-nav" aria-label="<?php esc_attr_e('Theme settings', 'sage'); ?>">
-                <p class="bgl-nav__title"><?php esc_html_e('Site settings', 'sage'); ?></p>
-                <ol role="list">
-                    <?php foreach ($tabs as $key => $label) { ?>
-                        <li>
-                            <a href="<?php echo esc_url(settings_url($key)); ?>"<?php echo $key === $tab ? ' aria-current="page"' : ''; ?>>
-                                <span class="bgl-nav__num" aria-hidden="true"><?php echo esc_html((string) ++$number); ?></span>
-                                <span><?php echo esc_html($label); ?></span>
-                            </a>
-                        </li>
-                    <?php } ?>
-                </ol>
+                <div class="bgl-nav__progress">
+                    <p class="bgl-nav__progress-text" id="bgl-nav-progress-text">
+                        <?php
+                        /* translators: 1: steps finished, 2: steps in total. */
+                        echo esc_html(sprintf(__('Setup: %1$d of %2$d steps done', 'sage'), $finished, count($steps)));
+                        ?>
+                    </p>
+                    <progress class="bgl-meter" max="<?php echo esc_attr((string) count($steps)); ?>" value="<?php echo esc_attr((string) $finished); ?>" aria-labelledby="bgl-nav-progress-text"></progress>
+                </div>
+                <?php foreach ($groups as $groupKey => [$groupLabel, $groupTabs]) { ?>
+                    <details class="bgl-nav__group" id="bgl-nav-<?php echo esc_attr($groupKey); ?>"<?php echo in_array($tab, $groupTabs, true) ? ' open' : ''; ?>>
+                        <summary>
+                            <span class="bgl-nav__group-title"><?php echo esc_html($groupLabel); ?></span>
+                            <?php if (in_array($tab, $groupTabs, true)) { ?>
+                                <span class="bgl-nav__here"><span class="screen-reader-text"><?php esc_html_e('Open now:', 'sage'); ?> </span><?php echo esc_html($tabs[$tab]); ?></span>
+                            <?php } ?>
+                        </summary>
+                        <ol role="list">
+                            <?php foreach ($groupTabs as $index => $key) {
+                                $isDone = in_array($key, $done, true);
+                                ?>
+                                <li class="<?php echo esc_attr($isDone ? 'is-done' : ''); ?>">
+                                    <a href="<?php echo esc_url(settings_url($key)); ?>"<?php echo $key === $tab ? ' aria-current="page"' : ''; ?>>
+                                        <span class="bgl-nav__num" aria-hidden="true"><?php echo $isDone ? '&#10003;' : esc_html((string) ($index + 1)); ?></span>
+                                        <span><?php echo esc_html($tabs[$key]); ?></span>
+                                        <?php if ($isDone) { ?>
+                                            <span class="screen-reader-text"><?php esc_html_e('(done)', 'sage'); ?></span>
+                                        <?php } ?>
+                                    </a>
+                                </li>
+                            <?php } ?>
+                        </ol>
+                    </details>
+                <?php } ?>
             </nav>
 
             <div class="bgl-main">
@@ -179,7 +243,9 @@ function render_settings_page(): void
                 <?php } ?>
 
                 <section class="bgl-card">
-                    <?php if ($tab === 'languages') { ?>
+                    <?php if ($tab === 'fonts') { ?>
+                        <?php \bgl_render_fonts_step(); ?>
+                    <?php } elseif ($tab === 'languages') { ?>
                         <h2><?php esc_html_e('Languages', 'sage'); ?></h2>
                         <p><?php esc_html_e('English is always on. Switch on a language to give it its own address, for example /es/. Then open any page and use its Languages box to create that version.', 'sage'); ?></p>
                         <?php settings_form_open('languages'); ?>
