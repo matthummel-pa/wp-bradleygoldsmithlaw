@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/cards",
+  "title": "Link cards",
+  "category": "bgl",
+  "icon": "grid-view",
+  "description": "A grid of cards that each link to a page, such as the practice areas.",
+  "textdomain": "sage",
+  "supports": {
+    "html": false
+  }
+}

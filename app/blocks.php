@@ -70,3 +70,32 @@ add_filter('block_categories_all', function (array $categories): array {
 
     return $categories;
 });
+
+/**
+ * Return a decorative line icon as inline SVG.
+ *
+ * Paths live in resources/blocks/icons.json so PHP and the block editor draw the same set.
+ *
+ * @param  string  $name  Icon key, for example "phone". Unknown keys fall back to "check".
+ */
+function icon(string $name): string
+{
+    static $icons = null;
+
+    if ($icons === null) {
+        $file = get_theme_file_path('resources/blocks/icons.json');
+        $json = is_readable($file) ? file_get_contents($file) : '';
+        $icons = json_decode($json ?: '{}', true) ?: [];
+    }
+
+    $path = $icons[$name] ?? $icons['check'] ?? '';
+
+    if ($path === '') {
+        return '';
+    }
+
+    return sprintf(
+        '<span class="bgl-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="%s" /></svg></span>',
+        esc_attr($path)
+    );
+}

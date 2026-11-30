@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/step",
+  "title": "Step",
+  "category": "bgl",
+  "icon": "marker",
+  "description": "One step: an icon, a heading and a sentence or two.",
+  "textdomain": "sage",
+  "parent": [
+    "bgl/steps"
+  ],
+  "attributes": {
+    "title": {
+      "type": "string",
+      "default": ""
+    },
+    "text": {
+      "type": "string",
+      "default": ""
+    },
+    "icon": {
+      "type": "string",
+      "default": "check"
+    }
+  },
+  "supports": {
+    "html": false,
+    "reusable": false
+  }
+}

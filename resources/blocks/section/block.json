@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/section",
+  "title": "Section",
+  "category": "bgl",
+  "icon": "align-wide",
+  "description": "A full-width band that holds a heading, text and other blocks. Pick its background in the sidebar.",
+  "textdomain": "sage",
+  "attributes": {
+    "background": {
+      "type": "string",
+      "enum": [
+        "white",
+        "tint",
+        "navy"
+      ],
+      "default": "white"
+    }
+  },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "align": [
+      "full"
+    ]
+  }
+}
