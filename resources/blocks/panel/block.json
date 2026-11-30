@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/panel",
+  "title": "Contact panel",
+  "category": "bgl",
+  "icon": "phone",
+  "description": "A rounded navy panel for the closing call to action: heading, text, a button and the office cards.",
+  "textdomain": "sage",
+  "supports": {
+    "html": false,
+    "anchor": true
+  }
+}

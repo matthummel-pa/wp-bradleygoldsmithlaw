@@ -9,7 +9,7 @@ import { registerBlockType } from '@wordpress/blocks';
 import { createElement as el } from '@wordpress/element';
 import { InnerBlocks } from '@wordpress/block-editor';
 
-import { containerEdit, fieldsEdit } from './lib/edits.js';
+import { containerEdit, fieldsEdit, serverEdit } from './lib/edits.js';
 import HeroEdit from './hero/edit.js';
 import DoorsEdit from './doors/edit.js';
 import DoorEdit from './door/edit.js';
@@ -89,6 +89,56 @@ const blocks = {
         ['title', 'span', __('The visitor’s situation, in their words', 'sage')],
         ['text', 'span', __('One short line', 'sage')],
         ['linkText', 'span', __('Learn more', 'sage')],
+      ],
+    }),
+    save: saveNothing,
+  },
+  'bgl/attorneys': { edit: serverEdit('bgl/attorneys', 'bgl-attorneys'), save: saveNothing },
+  'bgl/latest-posts': { edit: serverEdit('bgl/latest-posts', 'bgl-posts'), save: saveNothing },
+  'bgl/testimonial': {
+    edit: fieldsEdit({
+      className: 'bgl-testimonial',
+      tagName: 'figure',
+      fields: [
+        ['quote', 'blockquote', __('The client’s approved words, exactly as given', 'sage')],
+        ['name', 'strong', __('Client name, e.g. Sue W.', 'sage')],
+        ['context', 'span', __('Who they are, e.g. Parent', 'sage')],
+      ],
+    }),
+    save: saveNothing,
+  },
+  'bgl/panel': {
+    edit: containerEdit({
+      className: 'bgl-panel',
+      template: [
+        ['core/heading', { level: 2, placeholder: __('Closing invitation', 'sage') }],
+        ['core/paragraph', { placeholder: __('Which office to call, in a sentence.', 'sage') }],
+        ['core/buttons'],
+        ['bgl/offices'],
+      ],
+    }),
+    save: saveInner,
+  },
+  'bgl/offices': {
+    edit: containerEdit({
+      className: 'bgl-offices',
+      template: [['bgl/office'], ['bgl/office']],
+      allowedBlocks: ['bgl/office'],
+      orientation: 'horizontal',
+    }),
+    save: saveInner,
+  },
+  'bgl/office': {
+    edit: fieldsEdit({
+      className: 'bgl-office',
+      tagName: 'section',
+      fields: [
+        ['name', 'h3', __('Office name, e.g. Wyomissing', 'sage')],
+        ['practice', 'span', __('What this office handles', 'sage')],
+        ['address', 'address', __('Street address', 'sage')],
+        ['phone', 'span', __('Phone number', 'sage')],
+        ['fax', 'span', __('Fax number', 'sage')],
+        ['hours', 'span', __('Opening hours', 'sage')],
       ],
     }),
     save: saveNothing,

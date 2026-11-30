@@ -29,7 +29,16 @@ function render_block_view(string $slug, array $attributes, string $content, WP_
         return $content;
     }
 
-    return view($view, [
+    /**
+     * Data for blocks that list site content, keyed by view variable.
+     * Queries stay in PHP (see the bgl_block_data_* filters), never in Blade.
+     *
+     * @param  array<string, mixed>  $data  View data.
+     * @param  array<string, mixed>  $attributes  Block attributes.
+     */
+    $data = (array) apply_filters("bgl_block_data_{$slug}", [], $attributes);
+
+    return view($view, $data + [
         'attributes' => $attributes,
         'content' => $content,
         'block' => $block,
@@ -99,3 +108,46 @@ function icon(string $name): string
         esc_attr($path)
     );
 }
+
+/**
+ * Turn a typed phone number into a tel: link. Returns '' when it is not a US number.
+ *
+ * @param  string  $phone  Phone number as typed, for example "(610) 750-5565".
+ */
+function tel_link(string $phone): string
+{
+    $digits = preg_replace('/\D+/', '', $phone) ?? '';
+
+    if (strlen($digits) === 11 && str_starts_with($digits, '1')) {
+        $digits = substr($digits, 1);
+    }
+
+    return strlen($digits) === 10 ? "tel:+1{$digits}" : '';
+}
+
+/**
+ * Data for the Latest articles block: newest published posts, first one featured.
+ *
+ * @link https://developer.wordpress.org/reference/functions/get_posts/
+ */
+add_filter('bgl_block_data_latest-posts', function (array $data, array $attributes): array {
+    $count = max(1, min(6, (int) ($attributes['count'] ?? 3)));
+
+    $posts = get_posts([
+        'numberposts' => $count,
+        'post_status' => 'publish',
+        'ignore_sticky_posts' => true,
+    ]);
+
+    $data['posts'] = array_map(function (\WP_Post $post): array {
+        $categories = get_the_category($post->ID);
+
+        return [
+            'title' => $post->post_title,
+            'url' => (string) get_permalink($post),
+            'category' => $categories ? $categories[0]->name : '',
+        ];
+    }, $posts);
+
+    return $data;
+}, 10, 2);

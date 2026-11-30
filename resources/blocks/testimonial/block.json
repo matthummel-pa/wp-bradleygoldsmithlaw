@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/testimonial",
+  "title": "Testimonial",
+  "category": "bgl",
+  "icon": "format-quote",
+  "description": "One client quote with the client's name. Use the client's approved words only.",
+  "textdomain": "sage",
+  "attributes": {
+    "quote": {
+      "type": "string",
+      "default": ""
+    },
+    "name": {
+      "type": "string",
+      "default": ""
+    },
+    "context": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false
+  }
+}

@@ -11,6 +11,8 @@ import {
 } from '@wordpress/block-editor';
 import { PanelBody, SelectControl, TextControl } from '@wordpress/components';
 
+import ServerSideRender from '@wordpress/server-side-render';
+
 import icons from '../icons.json';
 
 const ICON_OPTIONS = Object.keys(icons).map((name) => ({ label: name, value: name }));
@@ -128,5 +130,22 @@ export function fieldsEdit({ className, tagName = 'div', fields, hasIcon = false
         )
       )
     );
+  };
+}
+
+/**
+ * Edit component for a block whose content is pulled from the site (attorneys, articles).
+ * It shows the same markup the front end gets, rendered by the server.
+ *
+ * @param {string} block     Block name.
+ * @param {string} className Wrapper class.
+ * @return {Function} Edit component.
+ */
+export function serverEdit(block, className) {
+  return function Edit({ attributes }) {
+    // The preview is not clickable, so links and popups cannot take the editor away from the page.
+    const blockProps = useBlockProps({ className: `${className}-preview`, inert: 'true' });
+
+    return el('div', blockProps, el(ServerSideRender, { block, attributes }));
   };
 }
