@@ -50,7 +50,7 @@ Application::configure()
 |
 */
 
-collect(['setup', 'filters', 'blocks', 'attorneys', 'forms'])
+collect(['languages', 'setup', 'filters', 'blocks', 'attorneys', 'forms', 'settings'])
     ->each(function ($file) {
         if (! locate_template($file = "app/{$file}.php", true, true)) {
             wp_die(

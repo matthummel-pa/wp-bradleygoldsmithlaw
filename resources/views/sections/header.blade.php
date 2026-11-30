@@ -1,14 +1,15 @@
 <header class="site-header">
-  @if (is_active_sidebar('header-utility'))
+  @if (is_active_sidebar('header-utility') || count(\App\enabled_languages()) > 1)
     <div class="site-header__utility">
       <div class="site-container site-header__row">
         @php(dynamic_sidebar('header-utility'))
+        @include('partials.language-menu')
       </div>
     </div>
   @endif
 
   <div class="site-container site-header__row site-header__main">
-    <a class="site-brand" href="{{ home_url('/') }}" rel="home">
+    <a class="site-brand" href="{!! esc_url(\App\language_home_url()) !!}" rel="home">
       @if (has_custom_logo())
         {!! wp_get_attachment_image(get_theme_mod('custom_logo'), 'medium', false, ['class' => 'site-brand__logo', 'alt' => '']) !!}
       @endif
