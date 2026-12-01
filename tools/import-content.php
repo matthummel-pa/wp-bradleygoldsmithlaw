@@ -564,22 +564,65 @@ $bgl_page('covid-19', bgl_content($bgl_pages['covid-19']['content']), ['post_par
 $bgl_page('privacy-policy', bgl_content($bgl_pages['privacy-policy']['content']));
 
 // Contact, blog and home: made only when missing.
-// Contact: the form beside the offices and what happens next. Core columns stack on small screens.
-$bgl_next = bgl_block('bgl/key-points', [], bgl_heading('What happens next') . bgl_list(['We read your note.', 'We contact you to set up a time.', 'We meet in person or by phone.'], true));
+// Contact: how to reach us first, then the form beside what to expect, then both offices with maps, then questions.
+// Every statement is from the live site, the project brief or the mockup copy; nothing here is a new claim.
+$bgl_next = bgl_heading('What happens next')
+    . bgl_block(
+        'bgl/steps',
+        ['className' => 'bgl-steps--vertical'],
+        bgl_block('bgl/step', ['title' => 'We read your note', 'text' => 'Send the form, or call either office.', 'icon' => 'document'])
+        . bgl_block('bgl/step', ['title' => 'We contact you', 'text' => 'We reach out to set up a time.', 'icon' => 'phone'])
+        . bgl_block('bgl/step', ['title' => 'We meet', 'text' => 'In person or by phone.', 'icon' => 'signpost'])
+    );
+$bgl_bring = bgl_heading('Helpful to have ready')
+    . bgl_block(
+        'bgl/facts',
+        ['className' => 'bgl-facts--card'],
+        bgl_block('bgl/fact', ['title' => 'IEP or 504 plan', 'icon' => 'document'])
+        . bgl_block('bgl/fact', ['title' => 'Letters from the school', 'icon' => 'chat'])
+        . bgl_block('bgl/fact', ['title' => 'Evaluations', 'icon' => 'book'])
+        . bgl_block('bgl/fact', ['title' => 'Discipline notices', 'icon' => 'shield'])
+    )
+    . bgl_paragraph('<strong>Do not have them? Call anyway.</strong>');
 $bgl_column = fn (string $content, int $width): string => '<!-- wp:column {"width":"' . $width . '%"} -->
 <div class="wp-block-column" style="flex-basis:' . $width . '%">' . $content . '</div>
 <!-- /wp:column -->
 ';
+$bgl_reach = bgl_block(
+    'bgl/cards',
+    [],
+    bgl_block('bgl/card', ['label' => 'Wyomissing', 'title' => '(610) 750-5565', 'text' => 'Special education and school law.', 'linkText' => 'Call now', 'url' => 'tel:+16107505565', 'icon' => 'phone'])
+    . bgl_block('bgl/card', ['label' => 'Lansdale', 'title' => '(267) 217-3810', 'text' => 'Estate planning.', 'linkText' => 'Call now', 'url' => 'tel:+12672173810', 'icon' => 'phone'])
+    . bgl_block('bgl/card', ['label' => 'Email', 'title' => 'info@bradleygoldsmithlaw.com', 'text' => 'Send a note. We reply the way you contact us.', 'linkText' => 'Write to us', 'url' => 'mailto:info@bradleygoldsmithlaw.com', 'icon' => 'chat'])
+);
 $bgl_contact = $bgl_page(
     'contact',
-    '<!-- wp:columns -->
+    bgl_block('bgl/section', ['align' => 'full', 'background' => 'white'], bgl_heading('Ways to reach us') . bgl_paragraph('School matter? Call Wyomissing. Estate planning? Call Lansdale. Not sure? Call either one. The first consultation is free.') . $bgl_reach)
+    . '<!-- wp:columns -->
 <div class="wp-block-columns">'
     . $bgl_column(bgl_heading('Ask for a free consultation') . bgl_block('bgl/contact-form'), 58)
-    . $bgl_column($bgl_offices_block . $bgl_next, 42)
+    . $bgl_column($bgl_bring . $bgl_next, 42)
     . '</div>
 <!-- /wp:columns -->
-',
-    [],
+'
+    . bgl_block(
+        'bgl/section',
+        ['align' => 'full', 'background' => 'tint'],
+        bgl_heading('Our offices')
+        . bgl_paragraph('Our Wyomissing office is in the RE/MAX building in Broadcasting Square. It is near the Target shopping plaza.')
+        . $bgl_offices_block
+    )
+    . bgl_block(
+        'bgl/section',
+        ['align' => 'full', 'background' => 'white'],
+        bgl_heading('Common questions')
+        . bgl_faq('Is the first consultation free?', 'Yes. Every family gets a free consultation and a free review of school records.')
+        . bgl_faq('Which office should I contact?', 'Contact Wyomissing for special education and school law. Contact Lansdale for estate planning. If you are not sure, call either one.')
+        . bgl_faq('Do I have to come to the office?', 'No. We offer consultations in person at our Wyomissing office or by phone.')
+        . bgl_faq('What should I send or bring?', 'Any IEP or 504 plan, letters from the school, evaluations and discipline notices. If you do not have them, call anyway.')
+        . bgl_faq('What happens after I send the form?', 'We read your note, contact you to set up a time, and meet in person or by phone.')
+    ),
+    ['post_title' => 'Contact Bradley Goldsmith Law'],
     ! in_array('contact', $args, true)
 );
 $bgl_news = $bgl_page('news', '', ['post_title' => 'News', 'post_excerpt' => 'Plain-English articles for Pennsylvania parents on special education, discipline, and school rights.'], true);
@@ -761,8 +804,18 @@ $bgl_menu = function (string $name, array $items): int {
             ? array_filter(['menu-item-object-id' => $page_item[0], 'menu-item-object' => 'page', 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish', 'menu-item-title' => $page_item[1]])
             : ['menu-item-title' => $item[0], 'menu-item-url' => home_url($item[1]), 'menu-item-type' => 'custom', 'menu-item-status' => 'publish']);
 
+        // WordPress drops a custom label that equals the page title, and the item then follows the page title if the page is
+        // renamed. Saving the label on the menu item itself keeps the navigation short whatever the page is called.
+        if ($page_item !== null && ($page_item[1] ?? '') !== '' && $item_id) {
+            wp_update_post(['ID' => (int) $item_id, 'post_title' => $page_item[1]]);
+        }
+
         foreach ($page_item[2] ?? [] as $child) {
-            wp_update_nav_menu_item($menu_id, 0, array_filter(['menu-item-object-id' => $child[0], 'menu-item-object' => 'page', 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish', 'menu-item-title' => $child[1], 'menu-item-parent-id' => (int) $item_id]));
+            $child_id = wp_update_nav_menu_item($menu_id, 0, array_filter(['menu-item-object-id' => $child[0], 'menu-item-object' => 'page', 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish', 'menu-item-title' => $child[1], 'menu-item-parent-id' => (int) $item_id]));
+
+            if ($child_id && ($child[1] ?? '') !== '') {
+                wp_update_post(['ID' => (int) $child_id, 'post_title' => $child[1]]);
+            }
         }
     }
 
@@ -784,9 +837,9 @@ if (! empty($bgl_ids['estate-planning'])) {
     $bgl_area_items[] = [$bgl_ids['estate-planning'], 'Estate planning'];
 }
 
-$bgl_main = $bgl_menu('Main menu', [[$bgl_practice, 'Practice Areas', $bgl_area_items], ['Attorneys', '/attorneys/'], [$bgl_about, 'About'], [$bgl_resources, 'Resources'], $bgl_news, [$bgl_contact, 'Contact']]);
+$bgl_main = $bgl_menu('Main menu', [[$bgl_practice, 'Practice Areas', $bgl_area_items], ['Attorneys', '/attorneys/'], [$bgl_about, 'About'], [$bgl_resources, 'Resources'], [$bgl_news, 'News'], [$bgl_contact, 'Contact']]);
 $bgl_areas = $bgl_menu('Practice areas', $bgl_area_items);
-$bgl_firm = $bgl_menu('The firm', [[$bgl_about, 'About'], ['Attorneys', '/attorneys/'], [$bgl_resources, 'Resources'], $bgl_news, [$bgl_contact, 'Contact'], $bgl_ids['privacy-policy']]);
+$bgl_firm = $bgl_menu('The firm', [[$bgl_about, 'About'], ['Attorneys', '/attorneys/'], [$bgl_resources, 'Resources'], [$bgl_news, 'News'], [$bgl_contact, 'Contact'], $bgl_ids['privacy-policy']]);
 
 /* ---------- Widgets (header, sidebar, footer). Done once; after that the Widgets screen owns them. ---------- */
 if (! get_option('bgl_import_widgets') || in_array('widgets', $args, true)) {

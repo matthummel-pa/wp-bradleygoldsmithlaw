@@ -417,6 +417,107 @@
     }
   }
 
+  /* Vertical steps: numbered icons down the left joined by a dashed rail, the words beside them, all in a soft card.
+     Used in narrow columns (the Contact page); add the class "bgl-steps--vertical" to a Steps block. */
+  .bgl-steps.bgl-steps--vertical {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-block: 1rem 0;
+    padding: 1.75rem 1.5rem 0.5rem;
+    border-radius: 1.25rem;
+    background: var(--color-tint);
+  }
+
+  .bgl-steps--vertical .bgl-step {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: start;
+    column-gap: 1.125rem;
+    row-gap: 0.125rem;
+    padding: 0 0 1.75rem;
+    text-align: start;
+  }
+
+  .bgl-steps--vertical .bgl-step > .bgl-icon {
+    grid-row: 1 / span 2;
+    width: 3.5rem;
+    height: 3.5rem;
+    box-shadow: 0 0 0 0.375rem var(--color-tint);
+  }
+
+  .bgl-steps--vertical .bgl-step > .bgl-icon svg {
+    width: 1.625rem;
+    height: 1.625rem;
+  }
+
+  .bgl-steps--vertical .bgl-step > .bgl-icon::after {
+    inset-block-start: -0.5rem;
+    inset-inline-end: -0.5rem;
+    width: 1.625rem;
+    height: 1.625rem;
+    font-size: 0.875rem;
+  }
+
+  .bgl-steps--vertical .bgl-step__title {
+    align-self: end;
+    font-size: var(--text-lg);
+    line-height: 1.2;
+  }
+
+  .bgl-steps--vertical .bgl-step__text {
+    max-width: none;
+  }
+
+  /* The rail runs down from one circle to the next. It replaces the horizontal one. */
+  .bgl-steps--vertical .bgl-step:not(:last-child)::after {
+    position: absolute;
+    inset-block: 4.25rem 0.375rem;
+    inset-inline: calc(1.75rem - 1.5px) auto;
+    border-block-start: 0;
+    border-inline-start: 3px dashed var(--color-mist);
+    content: "";
+  }
+
+  /* Checklist card: the Facts block styled like the vertical steps card (soft tint card, round deep-blue icons),
+     without numbers because a checklist has no order. Add the class "bgl-facts--card" to a Facts block. */
+  .bgl-facts.bgl-facts--card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    margin-block: 1rem 0;
+    padding: 1.75rem 1.5rem;
+    border-radius: 1.25rem;
+    background: var(--color-tint);
+  }
+
+  .bgl-facts--card .bgl-fact {
+    gap: 1.125rem;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .bgl-facts--card .bgl-fact > .bgl-icon {
+    flex: none;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--color-deep-blue);
+    box-shadow: 0 0 0 0.375rem var(--color-tint);
+    color: var(--color-white);
+  }
+
+  .bgl-facts--card .bgl-fact > .bgl-icon svg {
+    width: 1.625rem;
+    height: 1.625rem;
+  }
+
+  .bgl-facts--card .bgl-fact__title {
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
   /* ---------- Link cards ---------- */
   .bgl-cards {
     display: grid;
@@ -803,6 +904,32 @@
     font: inherit;
     text-align: center;
     cursor: pointer;
+  }
+
+  /* No embed available: the panel is a link that opens the office on Google Maps. */
+  .bgl-map--link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 1rem;
+    border: 2px dashed var(--color-mist);
+    color: var(--color-white);
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .bgl-map--link:is(:hover, :focus-visible) {
+    border-color: var(--color-gold);
+    background: rgb(255 255 255 / 0.06);
+    text-decoration: none;
+  }
+
+  .bgl-map--link .bgl-icon svg {
+    width: 2rem;
+    height: 2rem;
+    color: var(--color-gold);
   }
 
   .bgl-map__button:is(:hover, :focus-visible) {

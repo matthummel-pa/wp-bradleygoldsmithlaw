@@ -16,7 +16,7 @@ export function initMaps() {
 
     const src = wrapper.dataset.mapEmbed || '';
 
-    if (!src.startsWith('https://www.google.com/maps/embed/')) {
+    if (!src.startsWith('https://www.google.com/maps/embed')) {
       return;
     }
 

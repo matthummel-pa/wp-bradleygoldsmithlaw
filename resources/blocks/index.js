@@ -172,6 +172,13 @@ const blocks = {
         ['fax', 'span', __('Fax number', 'sage')],
         ['hours', 'span', __('Opening hours', 'sage')],
       ],
+      settings: [
+        [
+          'mapEmbed',
+          __('Google Maps embed address', 'sage'),
+          __('Optional. In Google Maps choose Share, then Embed a map, and paste only the address inside src="…". Used on the Contact page instead of a key.', 'sage'),
+        ],
+      ],
     }),
     save: saveNothing,
   },

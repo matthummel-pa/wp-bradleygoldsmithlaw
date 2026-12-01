@@ -494,6 +494,21 @@
     width: auto;
   }
 
+  /* Headings that sit inside a column (the Contact page): sized like page headings, with room above the second one. */
+  .wp-block-column > h2 {
+    margin-block: 0 1rem;
+    font-size: var(--text-2xl);
+  }
+
+  .wp-block-column > * + h2 {
+    margin-block-start: 3rem;
+  }
+
+  /* Room under the step graphic before the next section begins. */
+  .wp-block-column > .bgl-steps {
+    margin-block-end: 3rem;
+  }
+
   /* The Contact page sets the form beside the offices. Core stacks the columns on small screens. */
   .entry-content > .wp-block-columns {
     gap: 2.5rem;

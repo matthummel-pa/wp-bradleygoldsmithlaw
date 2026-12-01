@@ -41,6 +41,34 @@ function offices(): array
 }
 
 /**
+ * The firm's social profile addresses, read from the Social Links blocks in the widgets (top bar and footer),
+ * so the profiles are typed in one place and the structured data always matches what visitors can see.
+ *
+ * @return array<int, string>
+ */
+function social_profiles(): array
+{
+    $urls = [];
+    $walk = function (array $blocks) use (&$walk, &$urls): void {
+        foreach ($blocks as $block) {
+            if (($block['blockName'] ?? '') === 'core/social-link' && ! empty($block['attrs']['url'])) {
+                $urls[] = esc_url_raw((string) $block['attrs']['url']);
+            }
+
+            $walk($block['innerBlocks'] ?? []);
+        }
+    };
+
+    foreach ((array) get_option('widget_block', []) as $widget) {
+        if (is_array($widget) && ! empty($widget['content']) && str_contains((string) $widget['content'], 'social-link')) {
+            $walk(parse_blocks((string) $widget['content']));
+        }
+    }
+
+    return array_values(array_unique(array_filter($urls)));
+}
+
+/**
  * Data for the compact offices block: the same offices the Contact page shows.
  *
  * @param  array<string, mixed>  $data  View data.
@@ -113,7 +141,21 @@ function schema_graph(): array
         'areaServed' => ['@type' => 'State', 'name' => 'Pennsylvania'],
     ]);
 
+    if ($profiles = social_profiles()) {
+        $firm['sameAs'] = $profiles;
+    }
+
     foreach (offices() as $office) {
+        if (! empty($office['phone'])) {
+            $firm['contactPoint'][] = array_filter([
+                '@type' => 'ContactPoint',
+                'contactType' => 'customer service',
+                'telephone' => $office['phone'],
+                'name' => trim($office['name'] . ' ' . ($office['practice'] ?? '')),
+                'areaServed' => 'US-PA',
+            ]);
+        }
+
         $lines = array_values(array_filter(array_map('trim', preg_split('/<br\s*\/?>/i', $office['address'] ?? '') ?: [])));
         $last = (string) end($lines);
         $address = ['@type' => 'PostalAddress', 'addressCountry' => 'US'];
@@ -131,6 +173,7 @@ function schema_graph(): array
             'address' => $address,
             'telephone' => $office['phone'] ?? '',
             'faxNumber' => $office['fax'] ?? '',
+            'hasMap' => directions_url((string) ($office['address'] ?? '')) ?: null,
             'parentOrganization' => ['@id' => $home . '#firm'],
         ]);
     }
@@ -162,6 +205,18 @@ function schema_graph(): array
             'inLanguage' => get_bloginfo('language'),
             'publisher' => ['@id' => $home . '#firm'],
             'author' => ['@id' => $home . '#firm'],
+        ]);
+    }
+
+    if (is_page() && (int) get_queried_object_id() === (int) settings()['consult_page']) {
+        $graph[] = array_filter([
+            '@type' => 'ContactPage',
+            '@id' => get_permalink() . '#webpage',
+            'url' => get_permalink(),
+            'name' => wp_strip_all_tags(get_the_title()),
+            'description' => meta_description() ?: null,
+            'about' => ['@id' => $home . '#firm'],
+            'inLanguage' => get_bloginfo('language'),
         ]);
     }
 
