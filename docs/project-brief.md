@@ -101,7 +101,7 @@ Renamed (Matt's decision, 2026-11-30: keyword-forward slugs; 301 map in `app/red
 
 New:
 - /resources/ (Resources hub; the post permalinks already sit under /resources/{category}/)
-- /practice-areas/estate-planning/ (no estate planning page exists today)
+- /practice-areas/estate-planning-attorney/ (no estate planning page existed on the live site; this one is built from the bio and brief facts only)
 - /attorneys/ index, if it does not already resolve — **CONFIRM**
 
 301:

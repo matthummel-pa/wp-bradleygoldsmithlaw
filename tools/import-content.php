@@ -11,6 +11,7 @@
  * Pass "clean" to also move WordPress sample content and old placeholders to the trash.
  * Pass "widgets" to rebuild the header, sidebar and footer widgets from scratch (this replaces edits made on the Widgets screen).
  * Home and Contact are only created when missing, so edits made in the editor are kept.
+ * Pass "home" to rebuild the home page from tools/home-content.html (this replaces edits made in the editor).
  */
 
 if (! defined('WP_CLI') || ! WP_CLI) {
@@ -22,7 +23,7 @@ require_once ABSPATH . 'wp-admin/includes/media.php';
 require_once ABSPATH . 'wp-admin/includes/image.php';
 
 $bgl_clean = in_array('clean', $args, true);
-$bgl_folders = array_values(array_diff($args, ['clean', 'widgets']));
+$bgl_folders = array_values(array_diff($args, ['clean', 'widgets', 'home']));
 $bgl_dir = rtrim($bgl_folders[0] ?? ABSPATH . 'bgl-import', '/\\');
 $bgl_file = $bgl_dir . '/content.json';
 
@@ -440,6 +441,25 @@ $bgl_offices_block = bgl_block(
     . bgl_block('bgl/office', ['name' => 'Lansdale', 'practice' => 'Estate planning', 'address' => '1690 Sumneytown Pike, Suite 250<br>Lansdale, PA', 'phone' => '(267) 217-3810'])
 );
 
+// Estate planning: the Lansdale practice. Written only from facts already on the live site and in docs/project-brief.md.
+$bgl_estate = $bgl_page(
+    'estate-planning',
+    bgl_paragraph('Our Lansdale office helps families plan ahead. Alissa Gorman practices estate planning, special needs planning and guardianship.')
+    . bgl_block('bgl/key-points', [], bgl_heading('Key points') . bgl_list([
+        'Wills, powers of attorney, special needs trusts and guardianship.',
+        'Alissa Gorman is admitted in <strong>Pennsylvania</strong> and <strong>New Jersey</strong>.',
+        'Call the Lansdale office at <a href="tel:+12672173810">(267) 217-3810</a>.',
+    ]))
+    . bgl_heading('What we handle')
+    . bgl_block('bgl/cards', [], bgl_block('bgl/card', ['title' => 'Wills', 'icon' => 'document']) . bgl_block('bgl/card', ['title' => 'Powers of attorney', 'icon' => 'document']) . bgl_block('bgl/card', ['title' => 'Special needs trusts', 'icon' => 'document']) . bgl_block('bgl/card', ['title' => 'Guardianship', 'icon' => 'document']))
+    . bgl_heading('Common questions')
+    . bgl_faq('Which office handles estate planning?', 'Our Lansdale office. Call <a href="tel:+12672173810">(267) 217-3810</a> or <a href="/contact/">request a consultation</a>.')
+    . bgl_heading('Related articles')
+    . bgl_block('bgl/latest-posts', ['count' => 3]),
+    ['post_parent' => $bgl_practice, 'post_name' => 'estate-planning-attorney', 'post_title' => 'Estate Planning Attorney in Lansdale, PA', 'post_excerpt' => 'Wills, powers of attorney, special needs trusts and guardianship, from our Lansdale office.']
+);
+update_post_meta($bgl_estate, '_wp_page_template', 'template-sidebar.blade.php');
+
 // About: written only from facts already on the live site or in docs/project-brief.md. Nothing here is new to the firm.
 $bgl_about = $bgl_page(
     'about',
@@ -451,7 +471,7 @@ $bgl_about = $bgl_page(
         'A second office in Lansdale handles estate planning.',
     ]))
     . bgl_heading('What we help with')
-    . bgl_block('bgl/cards', [], $bgl_card_blocks . bgl_block('bgl/card', ['title' => 'Estate planning', 'text' => 'Wills, powers of attorney, special needs trusts and guardianship, from our Lansdale office.', 'icon' => 'document']))
+    . bgl_block('bgl/cards', [], $bgl_card_blocks . bgl_block('bgl/card', ['title' => 'Estate planning', 'text' => 'Wills, powers of attorney, special needs trusts and guardianship, from our Lansdale office.', 'linkText' => 'Learn more', 'url' => '/practice-areas/estate-planning-attorney/', 'icon' => 'document']))
     . bgl_heading('How it works')
     . $bgl_steps
     . bgl_heading('Meet our attorneys')
@@ -486,7 +506,10 @@ $bgl_resources = $bgl_page(
     ['post_title' => 'Resources for Pennsylvania families', 'post_excerpt' => 'Guides, checklists and official links for families navigating special education and school law in Pennsylvania.'],
     true
 );
-$bgl_home = $bgl_page('home', bgl_block('bgl/hero', [], bgl_block('bgl/doors', [], '')) . bgl_block('bgl/section', ['align' => 'full'], bgl_heading('Practice Areas') . bgl_block('bgl/cards', [], $bgl_card_blocks)), [], true);
+// The home page layout lives in tools/home-content.html. The testimonial there is a placeholder: the client's words come from the export.
+$bgl_home_file = __DIR__ . '/home-content.html';
+$bgl_home_content = is_readable($bgl_home_file) ? (string) file_get_contents($bgl_home_file) : '';
+$bgl_home = $bgl_page('home', $bgl_home_content !== '' ? $bgl_home_content : bgl_block('bgl/hero', [], bgl_block('bgl/doors', [], '')) . bgl_block('bgl/section', ['align' => 'full'], bgl_heading('Practice Areas') . bgl_block('bgl/cards', [], $bgl_card_blocks)), [], ! in_array('home', $args, true));
 
 update_option('show_on_front', 'page');
 update_option('page_on_front', $bgl_home);

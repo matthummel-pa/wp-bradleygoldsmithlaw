@@ -604,6 +604,10 @@
     font-size: var(--text-xl);
   }
 
+  .bgl-keypoints > p {
+    margin: 0.75rem 0 0;
+  }
+
   .bgl-keypoints ul {
     display: flex;
     flex-direction: column;
