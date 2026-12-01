@@ -89,11 +89,19 @@ jobs:
           name: theme-build
 
       - name: Load SSH key
+        env:
+          # The server's host keys, pinned in the repository variable HOSTINGER_KNOWN_HOSTS (lines from ssh-keyscan).
+          # Without it the runner scans the server at deploy time, which cannot detect a swapped server.
+          KNOWN_HOSTS: ${{ vars.HOSTINGER_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "${{ secrets.HOSTINGER_SSH_KEY }}" > ~/.ssh/deploy
           chmod 600 ~/.ssh/deploy
-          ssh-keyscan -p "${{ secrets.HOSTINGER_SSH_PORT }}" -H "${{ secrets.HOSTINGER_SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+          if [ -n "$KNOWN_HOSTS" ]; then
+            printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "${{ secrets.HOSTINGER_SSH_PORT }}" -H "${{ secrets.HOSTINGER_SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+          fi
 
       - name: Upload zip and swap theme
         env:
