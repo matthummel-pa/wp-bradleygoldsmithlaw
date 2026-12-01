@@ -21,6 +21,7 @@ function settings_tabs(): array
         'fonts' => __('Fonts', 'sage'),
         'form' => __('Consultation form', 'sage'),
         'languages' => __('Languages', 'sage'),
+        'integrations' => __('Reviews and tracking', 'sage'),
     ];
 }
 
@@ -34,7 +35,7 @@ function settings_groups(): array
 {
     return [
         'setup' => [__('Set up your site', 'sage'), ['basics', 'colors', 'fonts', 'form']],
-        'more' => [__('Features and services', 'sage'), ['languages']],
+        'more' => [__('Features and services', 'sage'), ['languages', 'integrations']],
     ];
 }
 
@@ -103,6 +104,13 @@ function sanitize_settings($input): array
         'call_1_phone' => $text('call_1_phone'),
         'call_2_label' => $text('call_2_label'),
         'call_2_phone' => $text('call_2_phone'),
+        // Google reviews: a place ID and a browser key restricted to this site. Letters, numbers, dash and underscore only.
+        'google_place_id' => (string) preg_replace('/[^A-Za-z0-9_-]/', '', $text('google_place_id')),
+        'google_places_key' => (string) preg_replace('/[^A-Za-z0-9_-]/', '', $text('google_places_key')),
+        // Analytics: a Tag Manager container (GTM-XXXX) or a GA4 measurement ID (G-XXXX). Anything else is dropped.
+        'gtm_id' => preg_match('/^GTM-[A-Z0-9]{4,12}$/', strtoupper($text('gtm_id'))) ? strtoupper($text('gtm_id')) : '',
+        'ga4_id' => preg_match('/^G-[A-Z0-9]{4,16}$/', strtoupper($text('ga4_id'))) ? strtoupper($text('ga4_id')) : '',
+        'consent_wait' => ! empty($input['consent_wait']),
     ];
 }
 
@@ -150,6 +158,7 @@ add_action('admin_post_bgl_settings_save', function (): void {
         'form' => ['form_fields', 'recipient_school', 'recipient_estate', 'estate_answer'],
         'colors' => ['colors'],
         'basics' => ['consult_page', 'call_1_label', 'call_1_phone', 'call_2_label', 'call_2_phone'],
+        'integrations' => ['google_place_id', 'google_places_key', 'gtm_id', 'ga4_id', 'consent_wait'],
         'fonts' => [],
     ][$tab];
     $changes = [];
@@ -317,6 +326,8 @@ function render_settings_page(): void
                         <?php render_tab_colors(); ?>
                     <?php } elseif ($tab === 'basics') { ?>
                         <?php render_tab_basics(); ?>
+                    <?php } elseif ($tab === 'integrations') { ?>
+                        <?php render_tab_integrations(); ?>
                     <?php } else { ?>
                         <?php render_tab_form(); ?>
                     <?php } ?>
