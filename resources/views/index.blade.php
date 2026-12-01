@@ -8,7 +8,9 @@
     @if (is_home() || is_category())
       <nav class="category-nav" aria-label="{{ __('Categories', 'sage') }}">
         <ul>
-          {!! wp_list_categories(['title_li' => '', 'echo' => false, 'orderby' => 'name', 'hide_empty' => true]) !!}
+          @foreach (\App\category_chips() as $chip)
+            <li><a href="{!! esc_url($chip['url']) !!}" @if ($chip['current']) aria-current="true" @endif>{{ $chip['label'] }}</a></li>
+          @endforeach
         </ul>
       </nav>
     @endif

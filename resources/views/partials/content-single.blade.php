@@ -4,6 +4,9 @@
   $category = $categories[0] ?? null;
   $authorBio = get_the_author_meta('description');
   $modified = get_the_modified_date('c');
+  // Articles without an assigned author are published by the firm.
+  $hasAuthor = (int) get_the_author_meta('ID') > 0;
+  $authorName = $hasAuthor ? get_the_author() : get_bloginfo('name');
 @endphp
 
 <article @php(post_class('article h-entry'))>
@@ -15,14 +18,18 @@
       @endif
       <h1 class="article__title p-name">{!! $bandTitle !!}</h1>
       <div class="article__byline">
-        {!! get_avatar(get_the_author_meta('ID'), 52, '', '', ['class' => 'article__avatar']) !!}
+        @if ($hasAuthor)
+          {!! get_avatar(get_the_author_meta('ID'), 52, '', '', ['class' => 'article__avatar']) !!}
+        @endif
         <span>
-          {{ __('By', 'sage') }} <span class="p-author">{{ get_the_author() }}</span>
+          {{ __('By', 'sage') }} <span class="p-author">{{ $authorName }}</span>
           <span class="article__dates">
             <time class="dt-published" datetime="{{ get_post_time('c', true) }}">{{ get_the_date() }}</time>
             @if (get_the_modified_date('Ymd') !== get_the_date('Ymd'))
               · {{ __('Updated', 'sage') }} <time class="dt-updated" datetime="{{ $modified }}">{{ get_the_modified_date() }}</time>
             @endif
+            {{-- translators: %d is the number of minutes to read an article. --}}
+            · {{ sprintf(__('%d min read', 'sage'), \App\reading_time()) }}
           </span>
         </span>
       </div>
@@ -48,6 +55,27 @@
           {{-- translators: %s is the author's name. --}}
           <h2 class="author-box__name">{{ sprintf(__('About %s', 'sage'), get_the_author()) }}</h2>
           <p>{!! wp_kses_post($authorBio) !!}</p>
+        </div>
+      </section>
+    @endif
+
+    @php($related = \App\related_posts(get_the_ID(), 3))
+    @if ($related)
+      <section class="related-posts" aria-labelledby="related-posts-title">
+        <h2 id="related-posts-title">{{ __('Related articles', 'sage') }}</h2>
+        <div class="post-grid">
+          @foreach ($related as $item)
+            <article class="post-card">
+              @if ($item['category'])
+                <span class="bgl-pill">{{ $item['category'] }}</span>
+              @endif
+              <h3 class="post-card__title"><a href="{!! esc_url($item['url']) !!}">{!! $item['title'] !!}</a></h3>
+              @if ($item['excerpt'])
+                <div class="post-card__excerpt"><p>{{ $item['excerpt'] }}</p></div>
+              @endif
+              <span class="post-card__more" aria-hidden="true">{{ __('Read the article', 'sage') }} {!! \App\icon('arrow') !!}</span>
+            </article>
+          @endforeach
         </div>
       </section>
     @endif

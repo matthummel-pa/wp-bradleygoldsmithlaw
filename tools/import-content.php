@@ -421,9 +421,19 @@ $bgl_offices_block = bgl_block(
     . bgl_block('bgl/office', ['name' => 'Lansdale', 'practice' => 'Estate planning', 'address' => '1690 Sumneytown Pike, Suite 250<br>Lansdale, PA', 'phone' => '(267) 217-3810'])
 );
 $bgl_contact = $bgl_page('contact', bgl_heading('Ask for a free consultation') . bgl_block('bgl/contact-form') . $bgl_offices_block, [], true);
-$bgl_news = $bgl_page('news', '', ['post_title' => 'News'], true);
+$bgl_news = $bgl_page('news', '', ['post_title' => 'News', 'post_excerpt' => 'Plain-English articles for Pennsylvania parents on special education, discipline, and school rights.'], true);
 // Resources hub: guides, a glossary and official links. The intro is a placeholder until the firm approves the copy.
-$bgl_resources = $bgl_page('resources', bgl_paragraph('Plain-language guides for Pennsylvania families. [Intro to confirm with the firm]') . bgl_heading('Newest articles') . bgl_block('bgl/latest-posts', ['count' => 6]), ['post_title' => 'Resources for Pennsylvania families', 'post_excerpt' => 'Guides, checklists and official links for families navigating special education and school law in Pennsylvania.'], true);
+$bgl_resources = $bgl_page(
+    'resources',
+    bgl_paragraph('Plain-language guides for Pennsylvania families. [Intro to confirm with the firm]')
+    . bgl_heading('Browse by topic')
+    . bgl_block('bgl/topics')
+    . bgl_heading('Newest articles')
+    . bgl_block('bgl/latest-posts', ['count' => 6])
+    . bgl_block('bgl/panel', [], bgl_heading('Talk to us. The first consultation is free.') . bgl_paragraph('School matter? Call Wyomissing at <a href="tel:+16107505565">(610) 750-5565</a>. Estate planning? Call Lansdale at <a href="tel:+12672173810">(267) 217-3810</a>.') . bgl_button('Free consultation', '/contact/')),
+    ['post_title' => 'Resources for Pennsylvania families', 'post_excerpt' => 'Guides, checklists and official links for families navigating special education and school law in Pennsylvania.'],
+    true
+);
 $bgl_home = $bgl_page('home', bgl_block('bgl/hero', [], bgl_block('bgl/doors', [], '')) . bgl_block('bgl/section', ['align' => 'full'], bgl_heading('Practice Areas') . bgl_block('bgl/cards', [], $bgl_card_blocks)), [], true);
 
 update_option('show_on_front', 'page');
@@ -477,17 +487,19 @@ $bgl_menu = function (string $name, array $items): int {
     $menu_id = wp_create_nav_menu($name);
 
     foreach ($items as $item) {
-        wp_update_nav_menu_item($menu_id, 0, is_int($item)
-            ? ['menu-item-object-id' => $item, 'menu-item-object' => 'page', 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish']
+        // An item is a page ID, [page ID, short label] or [label, path] for a custom link.
+        $page_item = is_int($item) ? [$item, ''] : (is_int($item[0]) ? $item : null);
+        wp_update_nav_menu_item($menu_id, 0, $page_item !== null
+            ? array_filter(['menu-item-object-id' => $page_item[0], 'menu-item-object' => 'page', 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish', 'menu-item-title' => $page_item[1]])
             : ['menu-item-title' => $item[0], 'menu-item-url' => home_url($item[1]), 'menu-item-type' => 'custom', 'menu-item-status' => 'publish']);
     }
 
     return (int) $menu_id;
 };
 
-$bgl_main = $bgl_menu('Main menu', [$bgl_practice, ['Attorneys', '/attorneys/'], $bgl_about, $bgl_resources, $bgl_news, $bgl_contact]);
+$bgl_main = $bgl_menu('Main menu', [[$bgl_practice, 'Practice Areas'], ['Attorneys', '/attorneys/'], [$bgl_about, 'About'], [$bgl_resources, 'Resources'], $bgl_news, [$bgl_contact, 'Contact']]);
 $bgl_areas = $bgl_menu('Practice areas', array_values(array_filter(array_map(fn (array $card): int => $bgl_ids[basename(untrailingslashit($card['url']))] ?? 0, $bgl_cards))));
-$bgl_firm = $bgl_menu('The firm', [$bgl_about, ['Attorneys', '/attorneys/'], $bgl_resources, $bgl_news, $bgl_contact, $bgl_ids['privacy-policy']]);
+$bgl_firm = $bgl_menu('The firm', [[$bgl_about, 'About'], ['Attorneys', '/attorneys/'], [$bgl_resources, 'Resources'], $bgl_news, [$bgl_contact, 'Contact'], $bgl_ids['privacy-policy']]);
 
 /* ---------- Widgets (header, sidebar, footer). Done once; after that the Widgets screen owns them. ---------- */
 if (! get_option('bgl_import_widgets') || in_array('widgets', $args, true)) {

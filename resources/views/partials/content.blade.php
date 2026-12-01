@@ -5,6 +5,10 @@
 @endphp
 
 <article @php(post_class('post-card' . (! empty($featured) ? ' post-card--featured' : '')))>
+  {{-- Only the featured card shows a photo, and only when the article has one. The title beside it names the article. --}}
+  @if (! empty($featured) && has_post_thumbnail())
+    <div class="post-card__image">{!! get_the_post_thumbnail(null, 'large', ['alt' => '', 'loading' => 'eager']) !!}</div>
+  @endif
   @if ($category)
     <span class="bgl-pill">{{ $category->name }}</span>
   @endif
@@ -12,4 +16,11 @@
     <a href="{!! esc_url(get_permalink()) !!}">{!! get_the_title() !!}</a>
   </h2>
   <div class="post-card__excerpt">{!! wp_kses_post(get_the_excerpt()) !!}</div>
+  <p class="post-card__meta">
+    <time datetime="{{ get_post_time('c', true) }}">{{ get_the_date() }}</time>
+    {{-- translators: %d is the number of minutes to read an article. --}}
+    · {{ sprintf(__('%d min read', 'sage'), \App\reading_time()) }}
+  </p>
+  {{-- The title link already covers the card, so this cue is for sighted visitors only. --}}
+  <span class="post-card__more" aria-hidden="true">{{ __('Read the article', 'sage') }} {!! \App\icon('arrow') !!}</span>
 </article>
