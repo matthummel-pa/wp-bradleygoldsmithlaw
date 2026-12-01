@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/google-reviews",
+  "title": "Google reviews",
+  "category": "bgl",
+  "icon": "star-filled",
+  "description": "Your Google rating and recent reviews, loaded from Google in the visitor's browser. Set the Place ID and API key under Settings > Theme Settings > Reviews and tracking. Shows nothing until both are set.",
+  "textdomain": "sage",
+  "attributes": {
+    "count": {
+      "type": "number",
+      "default": 3
+    }
+  },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "align": ["full"]
+  }
+}

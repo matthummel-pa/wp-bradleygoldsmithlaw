@@ -96,6 +96,7 @@ const blocks = {
   'bgl/copyright': { edit: serverEdit('bgl/copyright', 'bgl-copyright'), save: saveNothing },
   'bgl/toc': { edit: serverEdit('bgl/toc', 'bgl-toc'), save: saveNothing },
   'bgl/attorneys': { edit: serverEdit('bgl/attorneys', 'bgl-attorneys'), save: saveNothing },
+  'bgl/google-reviews': { edit: serverEdit('bgl/google-reviews', 'bgl-greviews'), save: saveNothing },
   'bgl/locations': { edit: serverEdit('bgl/locations', 'bgl-locations'), save: saveNothing },
   'bgl/attorney-list': { edit: serverEdit('bgl/attorney-list', 'bgl-attorney-list'), save: saveNothing },
   'bgl/topics': {

@@ -3,6 +3,7 @@ import { initForms } from './form.js';
 import { initHeroPause } from './hero.js';
 import { initNavToggle, initSubmenus } from './nav.js';
 import { initTracking } from './track.js';
+import { initGoogleReviews } from './google-reviews.js';
 
 const init = () => {
   initHeroPause();
@@ -11,6 +12,7 @@ const init = () => {
   initNavToggle();
   initSubmenus();
   initTracking();
+  initGoogleReviews();
 };
 
 if (document.readyState === 'loading') {
