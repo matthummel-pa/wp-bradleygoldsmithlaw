@@ -48,6 +48,8 @@
   </div>
 
   <footer class="site-container article__footer">
+    @include('partials.article-cta')
+
     @if ($authorBio)
       <section class="author-box" aria-label="{{ __('About the author', 'sage') }}">
         {!! get_avatar(get_the_author_meta('ID'), 96, '', '', ['class' => 'author-box__avatar']) !!}

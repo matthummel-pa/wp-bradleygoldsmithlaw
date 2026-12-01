@@ -554,7 +554,7 @@
   }
 
   /* On navy the drop shadow would vanish, so the button gets a soft gold glow instead. */
-  :is(.bgl-hero, .page-band, .bgl-panel, .site-footer, .bgl-section--navy) :is(.bgl-button, .wp-block-button__link) {
+  :is(.bgl-hero, .page-band, .bgl-panel, .site-footer, .bgl-section--navy, .article-cta) :is(.bgl-button, .wp-block-button__link) {
     box-shadow: 0 0.25rem 0 rgb(0 0 0 / 0.3), 0 0.75rem 1.75rem rgb(253 210 71 / 0.22);
   }
 

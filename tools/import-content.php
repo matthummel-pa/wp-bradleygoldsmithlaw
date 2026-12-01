@@ -468,15 +468,27 @@ $bgl_offices_block = bgl_block(
 // Estate planning: the Lansdale practice. Written only from facts already on the live site and in docs/project-brief.md.
 $bgl_estate = $bgl_page(
     'estate-planning',
-    bgl_paragraph('Our Lansdale office helps families plan ahead. Alissa Gorman practices estate planning, special needs planning and guardianship.')
+    bgl_paragraph('Our Lansdale office helps families plan ahead. Alissa Gorman practices estate planning, special needs planning and guardianship. She helps with wills, powers of attorney and several kinds of trusts.')
     . bgl_block('bgl/key-points', [], bgl_heading('Key points') . bgl_list([
         'Wills, powers of attorney, special needs trusts and guardianship.',
+        'Trusts for settlements: Medicare set-asides, settlement preservation trusts and minor’s trusts.',
         'Alissa Gorman is admitted in <strong>Pennsylvania</strong> and <strong>New Jersey</strong>.',
         'Call the Lansdale office at <a href="tel:+12672173810">(267) 217-3810</a>.',
     ]))
-    . bgl_heading('What we handle')
-    . bgl_block('bgl/cards', [], bgl_block('bgl/card', ['title' => 'Wills', 'icon' => 'document']) . bgl_block('bgl/card', ['title' => 'Powers of attorney', 'icon' => 'document']) . bgl_block('bgl/card', ['title' => 'Special needs trusts', 'icon' => 'document']) . bgl_block('bgl/card', ['title' => 'Guardianship', 'icon' => 'document']))
+    . bgl_heading('What estate planning means for a family')
+    . bgl_paragraph('Estate planning is deciding, in writing and ahead of time, who makes decisions for you and who receives your property. It also names who cares for children if something happens to you.')
+    . bgl_paragraph('The documents below are the ones families ask about most. Which ones you need depends on your family, your property and the people who rely on you.')
+    . bgl_heading('What we prepare')
+    . bgl_block('bgl/cards', [], bgl_block('bgl/card', ['title' => 'Wills', 'text' => 'Says who receives your property and who you want to care for any minor children.', 'icon' => 'document']) . bgl_block('bgl/card', ['title' => 'Powers of attorney', 'text' => 'Names someone you trust to make decisions for you if you cannot.', 'icon' => 'document']) . bgl_block('bgl/card', ['title' => 'Special needs trusts', 'text' => 'Holds money for a person with a disability. The type of trust and the rules that apply decide how it affects public benefits.', 'icon' => 'document']) . bgl_block('bgl/card', ['title' => 'Guardianship', 'text' => 'A court process to name someone to make decisions for a person who cannot make them alone.', 'icon' => 'document']) . bgl_block('bgl/card', ['title' => 'Medicare set-asides', 'text' => 'Sets aside part of an injury settlement for future care that Medicare would otherwise cover.', 'icon' => 'document']) . bgl_block('bgl/card', ['title' => 'Settlement preservation trusts', 'text' => 'Holds settlement money so a person with a disability can keep needs-based benefits.', 'icon' => 'document']) . bgl_block('bgl/card', ['title' => 'Minor’s trusts', 'text' => 'Holds money for a child until the child is old enough to manage it.', 'icon' => 'document']))
+    . bgl_heading('Planning when a family member has special needs')
+    . bgl_paragraph('Many families of children with disabilities ask about planning for the years after school. A special needs trust, a guardianship or a power of attorney may be part of that plan. Each one does a different job, and the right mix depends on the person and the law.')
+    . bgl_paragraph('Our special education attorneys in Wyomissing help with school matters. Our Lansdale office helps with the planning that comes after. <a href="/practice-areas/special-education-attorney/">Learn about our special education work</a>.')
+    . bgl_heading('Where to meet us')
+    . bgl_paragraph('Estate planning is handled at our Lansdale office, 1690 Sumneytown Pike, Suite 250. Call <a href="tel:+12672173810">(267) 217-3810</a> or <a href="/contact/">request a consultation</a>.')
     . bgl_heading('Common questions')
+    . bgl_faq('What is a special needs trust?', 'It is a trust that holds money for a person with a disability. Used correctly, it can help protect eligibility for needs-based public benefits. The details depend on the kind of trust and the rules that apply, so ask an attorney before setting one up.')
+    . bgl_faq('Does my adult child need a guardian?', 'Not always. Guardianship is a court process, and it is one option among several. Whether it fits depends on what your child can decide for themselves. An attorney can explain the choices.')
+    . bgl_faq('What is the difference between a will and a power of attorney?', 'A will says what happens to your property after you die. A power of attorney names someone to make decisions for you while you are alive but unable to make them yourself.')
     . bgl_faq('Which office handles estate planning?', 'Our Lansdale office. Call <a href="tel:+12672173810">(267) 217-3810</a> or <a href="/contact/">request a consultation</a>.')
     . bgl_heading('Related articles')
     . bgl_block('bgl/latest-posts', ['count' => 3]),
