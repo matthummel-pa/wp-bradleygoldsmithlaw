@@ -780,6 +780,91 @@
     margin: 0;
   }
 
+  .category-nav__title {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .category-nav__count {
+    display: inline-grid;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    margin-inline-start: 0.375rem;
+    padding-inline: 0.375rem;
+    border-radius: 999px;
+    background: var(--color-white);
+    color: var(--color-deep-blue);
+    font-size: 0.8125rem;
+    place-items: center;
+  }
+
+  .category-nav [aria-current="true"] .category-nav__count {
+    background: rgb(255 255 255 / 0.2);
+    color: var(--color-white);
+  }
+
+  /* Seventeen topics would wrap into a wall on a phone, so they scroll sideways in one row. */
+  @media (width < 40rem) {
+    .category-nav ul {
+      flex-wrap: nowrap;
+      padding-block-end: 0.5rem;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+    }
+
+    .category-nav li {
+      flex: none;
+      scroll-snap-align: start;
+    }
+  }
+
+  /* The card footer: date and reading time on one side, the cue on the other, always at the bottom. */
+  .post-card__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-block-start: auto;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--color-tint);
+  }
+
+  .post-card--featured .post-card__foot {
+    border-color: var(--color-mist);
+  }
+
+  .post-card__foot .post-card__more {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* The topic pill is a link above the card's clickable title area. */
+  .post-card__topic {
+    position: relative;
+    z-index: 1;
+    text-decoration: none;
+  }
+
+  .post-card__topic:is(:hover, :focus-visible) {
+    background: var(--color-deep-blue);
+    color: var(--color-white);
+  }
+
+  /* Excerpts stop at three lines (four on the featured card) so the grid stays even and quick to scan. */
+  .post-card__excerpt p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .post-card--featured .post-card__excerpt p {
+    -webkit-line-clamp: 4;
+  }
+
   .category-nav [aria-current="true"] {
     background: var(--color-deep-blue);
     color: var(--color-white);

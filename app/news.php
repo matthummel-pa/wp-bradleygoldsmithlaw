@@ -14,12 +14,12 @@ namespace App;
  *
  * @link https://developer.wordpress.org/reference/functions/get_categories/
  *
- * @return array<int, array{label: string, url: string, current: bool}>
+ * @return array<int, array{label: string, url: string, current: bool, count: int}>
  */
 function category_chips(): array
 {
     $blog = (int) get_option('page_for_posts');
-    $chips = [['label' => __('All', 'sage'), 'url' => $blog ? (string) get_permalink($blog) : home_url('/'), 'current' => is_home()]];
+    $chips = [['label' => __('All', 'sage'), 'url' => $blog ? (string) get_permalink($blog) : home_url('/'), 'current' => is_home(), 'count' => (int) wp_count_posts()->publish]];
 
     $terms = get_categories([
         'hide_empty' => true,
@@ -30,7 +30,7 @@ function category_chips(): array
     ]);
 
     foreach ($terms as $term) {
-        $chips[] = ['label' => $term->name, 'url' => (string) get_category_link($term), 'current' => is_category($term->term_id)];
+        $chips[] = ['label' => $term->name, 'url' => (string) get_category_link($term), 'current' => is_category($term->term_id), 'count' => (int) $term->count];
     }
 
     return $chips;

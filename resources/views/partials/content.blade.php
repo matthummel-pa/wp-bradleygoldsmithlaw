@@ -10,17 +10,20 @@
     <div class="post-card__image">{!! get_the_post_thumbnail(null, 'large', ['alt' => '', 'loading' => 'eager']) !!}</div>
   @endif
   @if ($category)
-    <span class="bgl-pill">{{ $category->name }}</span>
+    {{-- A real link to the topic, lifted above the card's clickable title area. --}}
+    <a class="bgl-pill post-card__topic" href="{!! esc_url(get_category_link($category)) !!}">{{ $category->name }}</a>
   @endif
   <h2 class="post-card__title">
     <a href="{!! esc_url(get_permalink()) !!}">{!! get_the_title() !!}</a>
   </h2>
   <div class="post-card__excerpt">{!! wp_kses_post(get_the_excerpt()) !!}</div>
-  <p class="post-card__meta">
-    <time datetime="{{ get_post_time('c', true) }}">{{ get_the_date() }}</time>
-    {{-- translators: %d is the number of minutes to read an article. --}}
-    · {{ sprintf(__('%d min read', 'sage'), \App\reading_time()) }}
-  </p>
-  {{-- The title link already covers the card, so this cue is for sighted visitors only. --}}
-  <span class="post-card__more" aria-hidden="true">{{ __('Read the article', 'sage') }} {!! \App\icon('arrow') !!}</span>
+  <div class="post-card__foot">
+    <p class="post-card__meta">
+      <time datetime="{{ get_post_time('c', true) }}">{{ get_the_date() }}</time>
+      {{-- translators: %d is the number of minutes to read an article. --}}
+      · {{ sprintf(__('%d min read', 'sage'), \App\reading_time()) }}
+    </p>
+    {{-- The title link already covers the card, so this cue is for sighted visitors only. --}}
+    <span class="post-card__more" aria-hidden="true">{{ __('Read the article', 'sage') }} {!! \App\icon('arrow') !!}</span>
+  </div>
 </article>
