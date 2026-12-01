@@ -29,11 +29,12 @@
 
     <div class="site-header__menu" id="site-menu">
       @if (is_active_sidebar('header-navigation'))
-        <div class="site-header__nav">
+        {{-- translators: %s is a menu item name, for example "Practice Areas". Names the button that opens its child pages. --}}
+        <div class="site-header__nav" data-submenu-label="{{ __('%s submenu', 'sage') }}">
           @php(dynamic_sidebar('header-navigation'))
         </div>
       @elseif (has_nav_menu('primary_navigation'))
-        <nav class="site-header__nav" aria-label="{{ wp_get_nav_menu_name('primary_navigation') }}">
+        <nav class="site-header__nav" data-submenu-label="{{ __('%s submenu', 'sage') }}" aria-label="{{ wp_get_nav_menu_name('primary_navigation') }}">
           {!! wp_nav_menu(['theme_location' => 'primary_navigation', 'menu_class' => 'menu', 'container' => false, 'echo' => false]) !!}
         </nav>
       @endif

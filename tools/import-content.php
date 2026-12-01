@@ -581,17 +581,20 @@ $bgl_menu = function (string $name, array $items): int {
     $menu_id = wp_create_nav_menu($name);
 
     foreach ($items as $item) {
-        // An item is a page ID, [page ID, short label] or [label, path] for a custom link.
+        // An item is a page ID, [page ID, short label, [child items]] or [label, path] for a custom link.
         $page_item = is_int($item) ? [$item, ''] : (is_int($item[0]) ? $item : null);
-        wp_update_nav_menu_item($menu_id, 0, $page_item !== null
+        $item_id = wp_update_nav_menu_item($menu_id, 0, $page_item !== null
             ? array_filter(['menu-item-object-id' => $page_item[0], 'menu-item-object' => 'page', 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish', 'menu-item-title' => $page_item[1]])
             : ['menu-item-title' => $item[0], 'menu-item-url' => home_url($item[1]), 'menu-item-type' => 'custom', 'menu-item-status' => 'publish']);
+
+        foreach ($page_item[2] ?? [] as $child) {
+            wp_update_nav_menu_item($menu_id, 0, array_filter(['menu-item-object-id' => $child[0], 'menu-item-object' => 'page', 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish', 'menu-item-title' => $child[1], 'menu-item-parent-id' => (int) $item_id]));
+        }
     }
 
     return (int) $menu_id;
 };
 
-$bgl_main = $bgl_menu('Main menu', [[$bgl_practice, 'Practice Areas'], ['Attorneys', '/attorneys/'], [$bgl_about, 'About'], [$bgl_resources, 'Resources'], $bgl_news, [$bgl_contact, 'Contact']]);
 $bgl_short = ['special-education' => 'Special education', 'discipline' => 'School discipline', 'bullying' => 'School bullying', 'truancy' => 'Truancy', 'advocacy' => 'IEP and 504 advocacy', 'juvenile-justice' => 'Juvenile justice'];
 $bgl_area_items = [];
 
@@ -607,6 +610,7 @@ if (! empty($bgl_ids['estate-planning'])) {
     $bgl_area_items[] = [$bgl_ids['estate-planning'], 'Estate planning'];
 }
 
+$bgl_main = $bgl_menu('Main menu', [[$bgl_practice, 'Practice Areas', $bgl_area_items], ['Attorneys', '/attorneys/'], [$bgl_about, 'About'], [$bgl_resources, 'Resources'], $bgl_news, [$bgl_contact, 'Contact']]);
 $bgl_areas = $bgl_menu('Practice areas', $bgl_area_items);
 $bgl_firm = $bgl_menu('The firm', [[$bgl_about, 'About'], ['Attorneys', '/attorneys/'], [$bgl_resources, 'Resources'], $bgl_news, [$bgl_contact, 'Contact'], $bgl_ids['privacy-policy']]);
 

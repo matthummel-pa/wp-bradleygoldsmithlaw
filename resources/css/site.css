@@ -90,6 +90,108 @@
     color: var(--color-blue);
   }
 
+  .site-header__nav :is(.current-menu-ancestor, .current-page-ancestor) > a {
+    box-shadow: inset 0 -3px 0 var(--color-blue);
+    color: var(--color-blue);
+  }
+
+  /* ---------- Submenu (Practice Areas): a button beside the link opens the child pages ---------- */
+  .site-header__nav .menu-item-has-children {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .submenu-toggle {
+    display: inline-grid;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-inline-start: 0.125rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-deep-blue);
+    cursor: pointer;
+    place-items: center;
+  }
+
+  .submenu-toggle svg {
+    transition: transform 0.2s ease;
+  }
+
+  .submenu-toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  .submenu-toggle:is(:hover, :focus-visible) {
+    background: var(--color-tint);
+  }
+
+  .site-header__nav .sub-menu {
+    display: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-header__nav .is-open > .sub-menu {
+    display: block;
+  }
+
+  @media (width >= 64rem) {
+    .site-header__nav .sub-menu {
+      position: absolute;
+      z-index: 20;
+      inset-block-start: 100%;
+      inset-inline-start: 0;
+      min-width: 19rem;
+      padding: 0.5rem;
+      border-radius: 1rem;
+      background: var(--color-white);
+      box-shadow: 0 0.75rem 2rem rgb(14 53 87 / 0.22);
+    }
+
+    .site-header__nav .sub-menu a {
+      padding: 0.625rem 0.875rem;
+      border-radius: 0.5rem;
+      white-space: normal;
+    }
+
+    .site-header__nav .sub-menu a:is(:hover, :focus-visible) {
+      background: var(--color-tint);
+      text-decoration: none;
+    }
+  }
+
+  /* A mouse can also open it by hovering; keyboard and touch use the button. */
+  @media (hover: hover) and (width >= 64rem) {
+    .site-header__nav .menu-item-has-children:hover > .sub-menu {
+      display: block;
+    }
+  }
+
+  @media (width < 64rem) {
+    .site-header__nav .menu-item-has-children {
+      flex-wrap: wrap;
+    }
+
+    .site-header__nav .menu-item-has-children > a {
+      flex: 1;
+    }
+
+    .site-header__nav .sub-menu {
+      flex-basis: 100%;
+      padding-inline-start: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .submenu-toggle svg {
+      transition: none;
+    }
+  }
+
   .site-header .widget__title {
     @apply sr-only;
   }
