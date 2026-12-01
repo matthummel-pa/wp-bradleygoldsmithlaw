@@ -27,7 +27,7 @@ const ALLOWED = ['core/heading', 'core/paragraph', 'bgl/doors'];
  * @return {Element} Editor element.
  */
 export default function Edit({ attributes, setAttributes }) {
-  const { imageId, imageUrl, animate } = attributes;
+  const { imageId, imageUrl, animate, cutout } = attributes;
 
   const blockProps = useBlockProps({ className: 'bgl-hero' });
   const innerProps = useInnerBlocksProps(
@@ -55,7 +55,7 @@ export default function Edit({ attributes, setAttributes }) {
     { className: 'bgl-hero__visual', 'data-paused': animate ? 'false' : 'true' },
     el('div', { className: 'bgl-hero__disc', 'aria-hidden': 'true' }),
     imageUrl
-      ? el('img', { className: 'bgl-hero__photo', src: imageUrl, alt: '' })
+      ? el('img', { className: `bgl-hero__photo${cutout ? ' bgl-hero__photo--cutout' : ''}`, src: imageUrl, alt: '' })
       : el('div', { className: 'bgl-hero__placeholder' }, picker(__('Choose cut-out photo', 'sage')))
   );
 
@@ -71,7 +71,7 @@ export default function Edit({ attributes, setAttributes }) {
         el(
           'p',
           null,
-          __('Use a transparent PNG or WebP. Set its alt text in the Media Library.', 'sage')
+          __('A photo is cropped to a circle. Set its alt text in the Media Library.', 'sage')
         ),
         picker(imageId ? __('Replace photo', 'sage') : __('Choose photo', 'sage')),
         imageId
@@ -85,6 +85,13 @@ export default function Edit({ attributes, setAttributes }) {
               __('Remove photo', 'sage')
             )
           : null,
+        el(ToggleControl, {
+          label: __('Cut-out photo', 'sage'),
+          help: __('Turn on for a transparent PNG or WebP of a person, shown standing in the circle instead of cropped to it.', 'sage'),
+          checked: cutout,
+          onChange: (value) => setAttributes({ cutout: value }),
+          __nextHasNoMarginBottom: true,
+        }),
         el(ToggleControl, {
           label: __('Animate the rings', 'sage'),
           help: __('Visitors can pause it, and it stays still for people who prefer reduced motion.', 'sage'),

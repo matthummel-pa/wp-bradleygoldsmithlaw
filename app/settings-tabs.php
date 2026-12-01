@@ -430,3 +430,58 @@ function render_tab_basics(): void
     <?php
     settings_form_close();
 }
+
+/**
+ * Reviews and tracking tab: the Google reviews block and the analytics container.
+ */
+function render_tab_integrations(): void
+{
+    $settings = settings();
+
+    echo '<h2>' . esc_html__('Reviews and tracking', 'sage') . '</h2>';
+    settings_form_open('integrations');
+    ?>
+    <h3><?php esc_html_e('Google reviews', 'sage'); ?></h3>
+    <p><?php esc_html_e('Shows your Google rating and reviews where you place the "Google reviews" block. Reviews load in the visitor’s browser straight from Google and are never stored on this site, as Google’s rules for review content ask. Leave both fields empty to turn it off.', 'sage'); ?></p>
+    <table class="form-table" role="presentation">
+        <tr>
+            <th scope="row"><label for="bgl-place-id"><?php esc_html_e('Google Place ID', 'sage'); ?></label></th>
+            <td>
+                <input type="text" class="regular-text" id="bgl-place-id" name="bgl_settings[google_place_id]" value="<?php echo esc_attr($settings['google_place_id']); ?>" placeholder="ChIJ…" autocomplete="off" spellcheck="false">
+                <p class="description"><?php esc_html_e('Find it with Google’s Place ID Finder. One place per business listing.', 'sage'); ?></p>
+            </td>
+        </tr>
+        <tr>
+            <th scope="row"><label for="bgl-places-key"><?php esc_html_e('Google API key', 'sage'); ?></label></th>
+            <td>
+                <input type="text" class="regular-text" id="bgl-places-key" name="bgl_settings[google_places_key]" value="<?php echo esc_attr($settings['google_places_key']); ?>" placeholder="AIza…" autocomplete="off" spellcheck="false">
+                <p class="description"><?php esc_html_e('A browser key with "Places API (New)" (for reviews) and "Maps Embed API" (for the Contact page maps) switched on. Because visitors’ browsers use it, it can be seen in the page. In Google Cloud, restrict it to this website’s address and to those two APIs only. The map button shows only when a key is saved. Maps Embed is free; each time the reviews block loads, Google may bill a small amount.', 'sage'); ?></p>
+            </td>
+        </tr>
+    </table>
+
+    <h3><?php esc_html_e('Analytics', 'sage'); ?></h3>
+    <p><?php esc_html_e('Add a Google Tag Manager container (recommended) or a Google Analytics 4 measurement ID. The site then reports the steps visitors take toward a free consultation. No names, phone numbers, emails or message text are ever sent.', 'sage'); ?></p>
+    <table class="form-table" role="presentation">
+        <tr>
+            <th scope="row"><label for="bgl-gtm"><?php esc_html_e('Tag Manager container', 'sage'); ?></label></th>
+            <td><input type="text" class="regular-text" id="bgl-gtm" name="bgl_settings[gtm_id]" value="<?php echo esc_attr($settings['gtm_id']); ?>" placeholder="GTM-XXXXXXX" autocomplete="off" spellcheck="false"></td>
+        </tr>
+        <tr>
+            <th scope="row"><label for="bgl-ga4"><?php esc_html_e('Analytics 4 measurement ID', 'sage'); ?></label></th>
+            <td>
+                <input type="text" class="regular-text" id="bgl-ga4" name="bgl_settings[ga4_id]" value="<?php echo esc_attr($settings['ga4_id']); ?>" placeholder="G-XXXXXXXXXX" autocomplete="off" spellcheck="false">
+                <p class="description"><?php esc_html_e('Only used when no Tag Manager container is set.', 'sage'); ?></p>
+            </td>
+        </tr>
+        <tr>
+            <th scope="row"><?php esc_html_e('Consent', 'sage'); ?></th>
+            <td>
+                <label for="bgl-consent"><input type="checkbox" id="bgl-consent" name="bgl_settings[consent_wait]" value="1" <?php checked($settings['consent_wait']); ?>> <?php esc_html_e('Wait for visitor consent before storing analytics cookies', 'sage'); ?></label>
+                <p class="description"><?php esc_html_e('Turn this on if you use a cookie banner. It starts Google’s consent mode as denied; your banner then grants it. With it off, analytics storage is allowed from the first page.', 'sage'); ?></p>
+            </td>
+        </tr>
+    </table>
+    <?php
+    settings_form_close();
+}

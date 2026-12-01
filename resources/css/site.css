@@ -90,6 +90,108 @@
     color: var(--color-blue);
   }
 
+  .site-header__nav :is(.current-menu-ancestor, .current-page-ancestor) > a {
+    box-shadow: inset 0 -3px 0 var(--color-blue);
+    color: var(--color-blue);
+  }
+
+  /* ---------- Submenu (Practice Areas): a button beside the link opens the child pages ---------- */
+  .site-header__nav .menu-item-has-children {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .submenu-toggle {
+    display: inline-grid;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-inline-start: 0.125rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-deep-blue);
+    cursor: pointer;
+    place-items: center;
+  }
+
+  .submenu-toggle svg {
+    transition: transform 0.2s ease;
+  }
+
+  .submenu-toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  .submenu-toggle:is(:hover, :focus-visible) {
+    background: var(--color-tint);
+  }
+
+  .site-header__nav .sub-menu {
+    display: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-header__nav .is-open > .sub-menu {
+    display: block;
+  }
+
+  @media (width >= 64rem) {
+    .site-header__nav .sub-menu {
+      position: absolute;
+      z-index: 20;
+      inset-block-start: 100%;
+      inset-inline-start: 0;
+      min-width: 19rem;
+      padding: 0.5rem;
+      border-radius: 1rem;
+      background: var(--color-white);
+      box-shadow: 0 0.75rem 2rem rgb(14 53 87 / 0.22);
+    }
+
+    .site-header__nav .sub-menu a {
+      padding: 0.625rem 0.875rem;
+      border-radius: 0.5rem;
+      white-space: normal;
+    }
+
+    .site-header__nav .sub-menu a:is(:hover, :focus-visible) {
+      background: var(--color-tint);
+      text-decoration: none;
+    }
+  }
+
+  /* A mouse can also open it by hovering; keyboard and touch use the button. */
+  @media (hover: hover) and (width >= 64rem) {
+    .site-header__nav .menu-item-has-children:hover > .sub-menu {
+      display: block;
+    }
+  }
+
+  @media (width < 64rem) {
+    .site-header__nav .menu-item-has-children {
+      flex-wrap: wrap;
+    }
+
+    .site-header__nav .menu-item-has-children > a {
+      flex: 1;
+    }
+
+    .site-header__nav .sub-menu {
+      flex-basis: 100%;
+      padding-inline-start: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .submenu-toggle svg {
+      transition: none;
+    }
+  }
+
   .site-header .widget__title {
     @apply sr-only;
   }
@@ -105,6 +207,72 @@
     grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
     gap: 2.5rem;
     padding-block: 4rem 2.5rem;
+  }
+
+  /* The wide first column holds the name, a sentence about the firm and the social links. */
+  @media (width >= 64rem) {
+    .site-footer__columns {
+      grid-template-columns: 1.4fr 1.2fr 0.9fr 1.3fr;
+      gap: 3rem;
+    }
+  }
+
+  .site-footer .footer-brand {
+    margin-block-end: 0.75rem;
+    color: var(--color-white);
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  /* Social icons (footer and top bar): logos only, each a 44px target. The link names come from the block (for example "Facebook").
+     Core's stylesheet is not in a cascade layer, so it beats ordinary theme rules; "important" is the layer-safe way to win. */
+  :is(.site-footer, .site-header__utility) .wp-block-social-links {
+    gap: 0.25rem;
+    margin-block: 0.75rem;
+    padding: 0;
+  }
+
+  :is(.site-footer, .site-header__utility) .wp-block-social-links .wp-social-link {
+    background: transparent !important;
+    color: var(--color-white) !important;
+  }
+
+  :is(.site-footer, .site-header__utility) .wp-block-social-links .wp-social-link a {
+    padding: 0.625rem !important;
+    border-radius: 50%;
+    color: inherit !important;
+  }
+
+  :is(.site-footer, .site-header__utility) .wp-block-social-links .wp-social-link svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  :is(.site-footer, .site-header__utility) .wp-block-social-links .wp-social-link a:is(:hover, :focus-visible) {
+    background: var(--color-deep-blue);
+    color: var(--color-gold) !important;
+  }
+
+  /* Phone numbers, the email address and the legal links are at least 24px tall (WCAG 2.5.8). */
+  .site-header__utility p a,
+  .site-footer p a,
+  .site-footer__legal a {
+    display: inline-block;
+    padding-block: 0.25rem;
+  }
+
+  /* Padded blocks keep their own padding inside a page with a sidebar. */
+  .with-sidebar > .entry-content > .bgl-keypoints {
+    padding-inline: 1.75rem;
+  }
+
+  /* In the narrower column beside a sidebar, three fact tiles read better stacked than as two and one. */
+  @media (width >= 64rem) and (width < 90rem) {
+    .with-sidebar .bgl-facts {
+      grid-template-columns: 1fr;
+    }
   }
 
   .site-footer .widget__title {
@@ -186,11 +354,61 @@
     gap: 0.875rem;
   }
 
+  /* Page titles stay on one line when they can: a size that fits about 58 characters in the wide container,
+     and balanced lines (not one stranded word) when a long title must wrap on a narrower screen. */
   .page-band__title {
     margin: 0;
     color: var(--color-white);
-    font-size: var(--text-3xl);
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
     font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  /* With a photo or drawing, the title runs across the full width above it instead of sharing a narrow column.
+     The words that follow sit on the left and the picture on the right. (Attorney pages keep their own layout.) */
+  @media (width >= 64rem) {
+    .page-band:not(.page-band--bio) .page-band__inner--split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+      grid-template-areas:
+        "crumbs crumbs"
+        "title title"
+        "lead picture"
+        "actions picture";
+      grid-template-rows: auto auto auto 1fr;
+      align-items: start;
+      gap: 0.875rem 3.5rem;
+    }
+
+    .page-band:not(.page-band--bio) .page-band__text {
+      display: contents;
+    }
+
+    .page-band:not(.page-band--bio) .page-band__inner--split .crumbs {
+      grid-area: crumbs;
+    }
+
+    .page-band:not(.page-band--bio) .page-band__inner--split .page-band__title {
+      grid-area: title;
+    }
+
+    .page-band:not(.page-band--bio) .page-band__inner--split .page-band__lead {
+      grid-area: lead;
+    }
+
+    .page-band:not(.page-band--bio) .page-band__inner--split .page-band__actions {
+      grid-area: actions;
+    }
+
+    .page-band:not(.page-band--bio) .page-band__photo,
+    .page-band:not(.page-band--bio) .page-band__art {
+      grid-area: picture;
+      align-self: center;
+      width: 100%;
+      max-width: 24rem;
+      margin-inline: 0;
+    }
   }
 
   .page-band__lead {
@@ -222,6 +440,58 @@
     border: 6px solid var(--color-white);
     border-radius: 50%;
     object-fit: cover;
+  }
+
+  /* A photo or a drawing beside the page title on wide screens. Both are decoration. */
+  .page-band__photo {
+    flex: 0 1 26rem;
+    aspect-ratio: 4 / 3;
+    margin-inline: auto;
+    width: 100%;
+    max-width: 26rem;
+  }
+
+  .page-band__photo {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .page-band__photo::before {
+    position: absolute;
+    z-index: -1;
+    inset: 1rem -1rem -1rem 1rem;
+    border: 3px solid var(--color-gold);
+    border-radius: 1.75rem;
+    content: "";
+  }
+
+  .page-band__photo img {
+    width: 100%;
+    height: 100%;
+    border: 6px solid var(--color-white);
+    border-radius: 1.5rem;
+    box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.35);
+    object-fit: cover;
+  }
+
+  .page-band__art {
+    flex: 0 1 22rem;
+    margin-inline: auto;
+    width: 100%;
+    max-width: 22rem;
+  }
+
+  .page-band__art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* On a phone the drawing would only push the title down. */
+  @media (width < 40rem) {
+    .page-band__art {
+      display: none;
+    }
   }
 
   /* ---------- Breadcrumbs ---------- */
@@ -263,6 +533,132 @@
     max-width: 46rem;
     margin-inline: auto;
     padding-inline: 2rem;
+  }
+
+  /* The key points box has its own padding, so it keeps the page gutter through its width instead. */
+  .entry-content > .bgl-keypoints {
+    width: min(100% - 4rem, 46rem);
+  }
+
+  .with-sidebar > .entry-content > .bgl-keypoints {
+    width: auto;
+  }
+
+  /* Headings that sit inside a column (the Contact page): sized like page headings, with room above the second one. */
+  .wp-block-column > h2 {
+    margin-block: 0 1rem;
+    font-size: var(--text-2xl);
+  }
+
+  .wp-block-column > * + h2 {
+    margin-block-start: 3rem;
+  }
+
+  /* Room under the step graphic before the next section begins. */
+  .wp-block-column > .bgl-steps {
+    margin-block-end: 3rem;
+  }
+
+  /* The Contact page sets the form beside the offices. Core stacks the columns on small screens. */
+  .entry-content > .wp-block-columns {
+    gap: 2.5rem;
+    max-width: 75rem;
+  }
+
+  /* A plain photo in page content: wide, rounded and centred. Core's figure margin is not in a layer, so "important" is needed to centre it. */
+  .entry-content > .wp-block-image {
+    max-width: 75rem;
+    margin-inline: auto !important;
+  }
+
+  .wp-block-image img {
+    height: auto;
+    border-radius: 1.25rem;
+  }
+
+  .wp-block-image.bgl-photo-wide img {
+    width: 100%;
+    aspect-ratio: 16 / 7;
+    object-fit: cover;
+  }
+
+  /* Media & Text: a photo beside the words, on the side the editor picks. It lines up with the card grids at 75rem. */
+  .entry-content > .wp-block-media-text {
+    max-width: 75rem;
+    margin-inline: auto !important;
+    padding-inline: 2rem;
+  }
+
+  .wp-block-media-text {
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  /* Core adds side padding to the words, which pushes them off the page's text edge. */
+  .wp-block-media-text .wp-block-media-text__content {
+    padding: 0 !important;
+  }
+
+  .wp-block-media-text__content > * {
+    margin-block: 0;
+  }
+
+  .wp-block-media-text__content > * + * {
+    margin-block-start: 1.25rem;
+  }
+
+  .wp-block-media-text__content > h2 {
+    font-size: var(--text-2xl);
+  }
+
+  /* The photo: a tall rounded crop with a gold outline offset behind it. The outline stays inside the page on phones. */
+  .wp-block-media-text__media {
+    position: relative;
+    margin: 0;
+    isolation: isolate;
+  }
+
+  .wp-block-media-text__media img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 1.5rem;
+    box-shadow: 0 1.5rem 3rem rgb(14 53 87 / 0.18);
+    object-fit: cover;
+  }
+
+  .wp-block-media-text__media::before {
+    position: absolute;
+    z-index: -1;
+    inset: 1rem 0 -1rem 1rem;
+    border: 3px solid var(--color-gold);
+    border-radius: 1.5rem;
+    content: "";
+  }
+
+  /* On a phone the words come first even when the photo is on the right, and the photo is a shorter crop.
+     Core's grid placement is not in a layer, so "important" is needed here. */
+  @media (width < 40rem) {
+    .wp-block-media-text.is-stacked-on-mobile.has-media-on-the-right .wp-block-media-text__media {
+      grid-row: 2 !important;
+    }
+
+    .wp-block-media-text.is-stacked-on-mobile.has-media-on-the-right .wp-block-media-text__content {
+      grid-row: 1 !important;
+    }
+
+    .wp-block-media-text__media img {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .wp-block-media-text__media::before {
+      inset: 1rem -1rem -1rem 1rem;
+    }
+
+    .wp-block-media-text:not(.has-media-on-the-right) .wp-block-media-text__media::before {
+      inset: 1rem 1rem -1rem -1rem;
+    }
   }
 
   .entry-content > .alignwide,
@@ -500,8 +896,9 @@
     transition: transform 0.2s ease;
   }
 
-  .post-card:is(:hover, :focus-within) {
-    transform: translateY(-0.375rem);
+  /* The card is not a link, so it does not lift. The title and the read link carry the hover and focus styles. */
+  .post-card:hover {
+    box-shadow: 0 0.5rem 1.75rem rgb(14 53 87 / 0.16);
   }
 
   .post-card--featured {
@@ -527,12 +924,9 @@
     text-decoration: none;
   }
 
-  /* The whole card is clickable through one real link, so there is a single tab stop per card. */
-  .post-card__title a::after {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    content: "";
+  .post-card__title a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .post-card__excerpt {
@@ -542,6 +936,276 @@
 
   .post-card__excerpt p {
     margin: 0;
+  }
+
+  .category-nav__title {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .category-nav__count {
+    display: inline-grid;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    margin-inline-start: 0.375rem;
+    padding-inline: 0.375rem;
+    border-radius: 999px;
+    background: var(--color-white);
+    color: var(--color-deep-blue);
+    font-size: 0.8125rem;
+    place-items: center;
+  }
+
+  .category-nav [aria-current="true"] .category-nav__count {
+    background: rgb(255 255 255 / 0.2);
+    color: var(--color-white);
+  }
+
+  /* Seventeen topics would wrap into a wall on a phone, so they scroll sideways in one row. */
+  @media (width < 40rem) {
+    .category-nav ul {
+      flex-wrap: nowrap;
+      padding-block-end: 0.5rem;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+    }
+
+    .category-nav li {
+      flex: none;
+      scroll-snap-align: start;
+    }
+  }
+
+  /* The card footer: date and reading time on one side, the cue on the other, always at the bottom. */
+  .post-card__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-block-start: auto;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--color-tint);
+  }
+
+  .post-card--featured .post-card__foot {
+    border-color: var(--color-mist);
+  }
+
+  .post-card__foot .post-card__more {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* The topic pill is a link above the card's clickable title area. */
+  .post-card__topic {
+    position: relative;
+    z-index: 1;
+    text-decoration: none;
+  }
+
+  .post-card__topic:is(:hover, :focus-visible) {
+    background: var(--color-deep-blue);
+    color: var(--color-white);
+  }
+
+  /* Excerpts stop at three lines (four on the featured card) so the grid stays even and quick to scan. */
+  .post-card__excerpt p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .post-card--featured .post-card__excerpt p {
+    -webkit-line-clamp: 4;
+  }
+
+  .category-nav [aria-current="true"] {
+    background: var(--color-deep-blue);
+    color: var(--color-white);
+  }
+
+  /* ---------- News index: same-page topic filter ---------- */
+  /* display:flex on the card would win over the hidden attribute, so say it again here. */
+  .post-card[hidden],
+  .news-empty[hidden],
+  .news-filter__search[hidden] {
+    display: none;
+  }
+
+  .news-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .news-filter .category-nav a[data-filter] {
+    min-height: 2.75rem;
+    align-content: center;
+  }
+
+  .news-filter__search {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    max-width: 28rem;
+  }
+
+  .news-filter__search label {
+    font-weight: 700;
+  }
+
+  .news-filter__search input {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--color-deep-blue);
+    border-radius: 0.75rem;
+    background: var(--color-white);
+    font: inherit;
+  }
+
+  .news-filter__status {
+    margin: 0;
+    color: var(--color-deep-blue);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .post-grid--news .post-card--featured {
+    grid-column: 1 / -1;
+  }
+
+  /* The photo belongs to the large card only; when it becomes a normal card the photo steps aside. */
+  .post-grid--news .post-card:not(.post-card--featured) .post-card__image {
+    display: none;
+  }
+
+  .news-empty {
+    padding: 1.5rem;
+    border-radius: 1rem;
+    background: var(--color-tint);
+    font-size: var(--text-lg);
+  }
+
+  .post-card__meta {
+    margin: 0;
+    color: var(--color-slate);
+    font-size: 0.9375rem;
+  }
+
+  .post-card__more {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin-block-start: auto;
+    color: var(--color-deep-blue);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .post-card__more:is(:hover, :focus-visible) {
+    text-decoration-thickness: 0.15em;
+  }
+
+  .post-card__image {
+    overflow: hidden;
+    margin: -2.25rem -2.25rem 0.5rem;
+    border-radius: 1.25rem 1.25rem 0 0;
+    aspect-ratio: 16 / 7;
+  }
+
+  .post-card__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* On wide screens a featured card with a photo puts the photo beside the words. */
+  @media (width >= 56rem) {
+    .post-card--featured:has(.post-card__image) {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      column-gap: 2.5rem;
+      align-items: center;
+    }
+
+    .post-card--featured .post-card__image {
+      grid-row: 1 / span 6;
+      margin: -2.25rem 0 -2.25rem -2.25rem;
+      height: calc(100% + 4.5rem);
+      border-radius: 1.25rem 0 0 1.25rem;
+      aspect-ratio: auto;
+    }
+
+    .post-card--featured:has(.post-card__image) > :not(.post-card__image) {
+      grid-column: 2;
+    }
+  }
+
+  /* The call to action after an article: navy, a plain offer, one button and the phone numbers. */
+  .article-cta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-block-end: 3rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border-radius: 1.25rem;
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+
+  .article-cta__title {
+    margin: 0;
+    color: var(--color-white);
+    font-size: var(--text-xl);
+  }
+
+  .article-cta__text {
+    margin: 0;
+    color: var(--color-tint);
+    font-size: var(--text-lg);
+  }
+
+  .article-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+    margin-block-start: 0.5rem;
+  }
+
+  .article-cta__phones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .article-cta__phones a {
+    display: inline-block;
+    padding-block: 0.375rem;
+    color: var(--color-white);
+    font-weight: 700;
+  }
+
+  .related-posts {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-block-end: 3rem;
+  }
+
+  .related-posts > h2 {
+    margin: 0;
+    font-size: var(--text-xl);
   }
 
   .pagination .nav-links {
@@ -576,8 +1240,11 @@
   .language-menu summary {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 0.375rem;
+    min-width: 2.75rem;
     min-height: 2.75rem;
+    border-radius: 50%;
     color: var(--color-white);
     font-weight: 600;
     cursor: pointer;
@@ -752,7 +1419,8 @@
     box-shadow: 0 0.375rem 1.5rem rgb(14 53 87 / 0.1);
   }
 
-  .sidebar .widget:has(> .bgl-panel) {
+  /* Blocks that draw their own card should not sit inside the widget's card. */
+  .sidebar .widget:has(> :is(.bgl-panel, .bgl-attorney-list)) {
     padding: 0;
     box-shadow: none;
   }
@@ -860,6 +1528,46 @@
 
     .site-header__nav .menu a {
       white-space: nowrap;
+    }
+  }
+
+  /* In the top bar the social icons sit level with the text, not in a footer-sized block. */
+  .site-header__utility .wp-block-social-links {
+    margin-block: 0;
+  }
+
+  /* 36px targets in the top bar (the minimum is 24px) so the row fits on one line. */
+  .site-header__utility .wp-block-social-links .wp-social-link a {
+    padding: 0.375rem !important;
+  }
+
+  /* Between a tablet and a full desktop the top bar is tight too: closer items and slightly smaller text. */
+  @media (width >= 64rem) and (width < 80rem) {
+    .site-header__utility .site-header__row {
+      column-gap: 1rem;
+    }
+
+    .site-header__utility .widget {
+      font-size: 0.9375rem;
+    }
+  }
+
+  /* Between a tablet and a full desktop the one-row header is tight: smaller name and logo, closer menu items. */
+  @media (width >= 64rem) and (width < 80rem) {
+    .site-brand {
+      font-size: 1.25rem;
+    }
+
+    .site-brand__logo {
+      width: 3.5rem;
+    }
+
+    .site-header__main {
+      column-gap: 1.25rem;
+    }
+
+    .site-header__nav .menu {
+      column-gap: 1.125rem;
     }
   }
 
@@ -996,6 +1704,22 @@
   .attorney-facts dd {
     margin: 0;
     color: var(--color-navy);
+    font-weight: 700;
+  }
+
+  .attorney-facts .attorney-facts__address {
+    font-weight: 400;
+  }
+
+  .attorney-facts address {
+    font-style: normal;
+  }
+
+  .attorney-facts__directions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-start: 1rem;
     font-weight: 700;
   }
 

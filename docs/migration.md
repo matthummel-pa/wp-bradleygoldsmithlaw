@@ -33,6 +33,8 @@ Layout choices the importer makes:
 - Practice Areas is the live intro plus one card per area. Juvenile Justice is not on the live overview, so its card uses the first sentence of its own page.
 - About is the live copy followed by the attorney cards block.
 - Pages rebuilt with rewritten copy carry the `_bgl_keep` flag and are skipped on later runs.
+- The home page layout is `tools/home-content.html` (block markup, no client words). The importer fills the testimonial from the export. To rebuild home from that file, add `home` to the command; this replaces edits made in the editor. The same goes for `contact`, which rebuilds the Contact layout (form and offices in two columns, plus "What happens next").
+- About is written in `tools/import-content.php` from facts already on the live site and in `docs/project-brief.md` (key points, cards, steps, attorneys, offices, three FAQs, closing panel). It carries `_bgl_keep` too. To rebuild it from code, delete that flag on the page, run the importer, then set the flag again.
 - Home and Contact are not overwritten. The home testimonial is filled with the Sue W. text.
 - Header, sidebar and footer widgets are set once, then left to the Widgets screen. Add `widgets` to the command to rebuild them.
 - The top bar keeps the firm's motto (the Kennedy quote from the current header) and one phone line per service. The footer uses the current site's "About Us" text and lists each location under the service it handles.
@@ -85,3 +87,7 @@ The repo also has the Hostinger deploy workflow (`.github/workflows/deploy.yml`,
 - Whether to keep the COVID-19 page.
 - A different photo for Juvenile Justice. The live one (hands through cell bars) was left off on purpose.
 - Newer articles. The latest post is from April 2020.
+
+## After a deploy
+
+- Run `wp rewrite flush` once. The News index pagination rule (`/news/page/2/`) is added at runtime and only takes effect after the rewrite rules are rebuilt. Without it, `/news/page/2/` and later pages return 404 because the category base is also `news`.

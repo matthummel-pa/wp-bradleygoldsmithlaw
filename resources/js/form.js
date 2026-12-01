@@ -57,11 +57,14 @@ export function initForms() {
           throw new Error(result?.message || '');
         }
 
+        // The tracker hears only the legal area chosen (a fixed label), never what was typed.
+        document.dispatchEvent(new CustomEvent('bgl:lead', { detail: { area: data.fields.area || '' } }));
         form.reset();
         status.textContent = result.message;
         status.classList.add('is-success');
         status.focus();
       } catch (error) {
+        document.dispatchEvent(new CustomEvent('bgl:form-error'));
         status.textContent = error.message || form.dataset.fallbackError || 'Something went wrong. Please call the office.';
         status.classList.add('is-error');
       } finally {

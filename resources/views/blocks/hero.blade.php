@@ -5,6 +5,7 @@
 @php
   $animate = ! empty($attributes['animate']);
   $imageId = (int) ($attributes['imageId'] ?? 0);
+  $cutout = ! empty($attributes['cutout']);
 @endphp
 
 <section {!! get_block_wrapper_attributes(['class' => 'bgl-hero']) !!}>
@@ -22,7 +23,7 @@
       @if ($imageId)
         {{-- Above the fold: load eagerly with high priority for LCP. Alt text comes from the Media Library. --}}
         {!! wp_get_attachment_image($imageId, 'large', false, [
-          'class' => 'bgl-hero__photo',
+          'class' => 'bgl-hero__photo' . ($cutout ? ' bgl-hero__photo--cutout' : ''),
           'loading' => 'eager',
           'fetchpriority' => 'high',
           'decoding' => 'async',

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/attorney-list",
+  "title": "Your attorneys (compact list)",
+  "category": "bgl",
+  "icon": "businessperson",
+  "description": "A short list of every attorney with a round photo, name and practice, for the sidebar. Each name links to the full bio.",
+  "textdomain": "sage",
+  "supports": {
+    "html": false
+  }
+}

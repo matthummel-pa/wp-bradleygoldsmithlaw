@@ -220,3 +220,44 @@ add_filter('bgl_block_data_toc', function (array $data): array {
 
     return $data;
 });
+
+/**
+ * One of the theme's own line drawings as inline SVG, for decoration only.
+ *
+ * Only known names are accepted and the files ship with the theme, so no path or markup from a visitor
+ * or an editor can reach this function. The drawing is hidden from screen readers.
+ *
+ * @param  string  $name  Drawing name: "together", "books" or "signpost".
+ */
+function illustration(string $name): string
+{
+    if (! in_array($name, ['together', 'books', 'signpost'], true)) {
+        return '';
+    }
+
+    $file = get_theme_file_path("resources/images/illustrations/{$name}.svg");
+    $svg = is_readable($file) ? (string) file_get_contents($file) : '';
+
+    return $svg === '' ? '' : str_replace('<svg ', '<svg aria-hidden="true" focusable="false" ', $svg);
+}
+
+/**
+ * The drawing for a page header that has no photo, chosen by the kind of page.
+ * The home page, article pages and policy pages get none.
+ */
+function band_illustration(): string
+{
+    if (is_front_page() || is_page(['privacy-policy', 'accessibility'])) {
+        return '';
+    }
+
+    if (is_404()) {
+        return illustration('signpost');
+    }
+
+    if (is_home() || is_category() || is_tag() || is_search() || is_page('resources')) {
+        return illustration('books');
+    }
+
+    return is_page() ? illustration('together') : '';
+}

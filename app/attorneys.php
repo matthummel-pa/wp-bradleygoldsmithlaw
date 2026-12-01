@@ -93,6 +93,14 @@ add_filter('bgl_block_data_attorneys', function (array $data): array {
 });
 
 /**
+ * The compact sidebar list reads the same attorneys as the cards.
+ *
+ * @param  array<string, mixed>  $data  View data.
+ * @return array<string, mixed>
+ */
+add_filter('bgl_block_data_attorney-list', fn (array $data): array => (array) apply_filters('bgl_block_data_attorneys', $data));
+
+/**
  * Details for one attorney, used by the bio page.
  *
  * @param  int  $postId  Attorney post ID.

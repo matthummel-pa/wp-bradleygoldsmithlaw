@@ -73,12 +73,12 @@ export function containerEdit({ className, tagName = 'div', template, allowedBlo
  * @param {boolean} [config.hasUrl]   Show the link field.
  * @return {Function} Edit component.
  */
-export function fieldsEdit({ className, tagName = 'div', fields, hasIcon = false, hasUrl = false }) {
+export function fieldsEdit({ className, tagName = 'div', fields, hasIcon = false, hasUrl = false, settings = [] }) {
   return function Edit({ attributes, setAttributes }) {
     const blockProps = useBlockProps({ className });
 
     const controls =
-      hasIcon || hasUrl
+      hasIcon || hasUrl || settings.length
         ? el(
             InspectorControls,
             null,
@@ -95,6 +95,17 @@ export function fieldsEdit({ className, tagName = 'div', fields, hasIcon = false
                     __next40pxDefaultSize: true,
                   })
                 : null,
+              settings.map(([key, label, help]) =>
+                el(TextControl, {
+                  key,
+                  label,
+                  help,
+                  value: attributes[key],
+                  onChange: (value) => setAttributes({ [key]: value }),
+                  __nextHasNoMarginBottom: true,
+                  __next40pxDefaultSize: true,
+                })
+              ),
               hasIcon
                 ? el(SelectControl, {
                     label: __('Icon', 'sage'),

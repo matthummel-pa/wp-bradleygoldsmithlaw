@@ -96,6 +96,13 @@ const blocks = {
   'bgl/copyright': { edit: serverEdit('bgl/copyright', 'bgl-copyright'), save: saveNothing },
   'bgl/toc': { edit: serverEdit('bgl/toc', 'bgl-toc'), save: saveNothing },
   'bgl/attorneys': { edit: serverEdit('bgl/attorneys', 'bgl-attorneys'), save: saveNothing },
+  'bgl/google-reviews': { edit: serverEdit('bgl/google-reviews', 'bgl-greviews'), save: saveNothing },
+  'bgl/locations': { edit: serverEdit('bgl/locations', 'bgl-locations'), save: saveNothing },
+  'bgl/attorney-list': { edit: serverEdit('bgl/attorney-list', 'bgl-attorney-list'), save: saveNothing },
+  'bgl/topics': {
+    edit: serverEdit('bgl/topics', 'bgl-topics', [['parent', __('Parent category (its slug)', 'sage')]]),
+    save: saveNothing,
+  },
   'bgl/latest-posts': {
     edit: serverEdit('bgl/latest-posts', 'bgl-posts', [
       ['category', __('Only this category (its slug, optional)', 'sage')],
@@ -120,6 +127,17 @@ const blocks = {
       ],
     }),
     save: saveNothing,
+  },
+  'bgl/key-points': {
+    edit: containerEdit({
+      className: 'bgl-keypoints',
+      template: [
+        ['core/heading', { level: 2, content: __('Key points', 'sage') }],
+        ['core/list'],
+      ],
+      allowedBlocks: ['core/heading', 'core/list', 'core/paragraph'],
+    }),
+    save: saveInner,
   },
   'bgl/panel': {
     edit: containerEdit({
@@ -153,6 +171,13 @@ const blocks = {
         ['phone', 'span', __('Phone number', 'sage')],
         ['fax', 'span', __('Fax number', 'sage')],
         ['hours', 'span', __('Opening hours', 'sage')],
+      ],
+      settings: [
+        [
+          'mapEmbed',
+          __('Google Maps embed address', 'sage'),
+          __('Optional. In Google Maps choose Share, then Embed a map, and paste only the address inside src="…". Used on the Contact page instead of a key.', 'sage'),
+        ],
       ],
     }),
     save: saveNothing,

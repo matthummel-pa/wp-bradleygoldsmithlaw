@@ -11,7 +11,8 @@
   "attributes": {
     "imageId": { "type": "number" },
     "imageUrl": { "type": "string", "default": "" },
-    "animate": { "type": "boolean", "default": true }
+    "animate": { "type": "boolean", "default": true },
+    "cutout": { "type": "boolean", "default": false }
   },
   "supports": {
     "html": false,

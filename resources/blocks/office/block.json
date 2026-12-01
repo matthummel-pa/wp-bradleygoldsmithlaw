@@ -34,6 +34,10 @@
     "hours": {
       "type": "string",
       "default": ""
+    },
+    "mapEmbed": {
+      "type": "string",
+      "default": ""
     }
   },
   "supports": {

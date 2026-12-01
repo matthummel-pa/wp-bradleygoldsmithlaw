@@ -7,9 +7,7 @@
 
 <figure {!! get_block_wrapper_attributes(['class' => 'bgl-testimonial']) !!}>
   @if (! empty($attributes['quote']))
-    <blockquote class="bgl-testimonial__quote">
-      <p>{!! wp_kses_post($attributes['quote']) !!}</p>
-    </blockquote>
+    @include('partials.review-text', ['quote' => $attributes['quote'], 'who' => $name])
   @endif
   @if ($name !== '')
     <figcaption class="bgl-testimonial__by">

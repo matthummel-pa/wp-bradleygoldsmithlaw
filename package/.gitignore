@@ -1,0 +1,6 @@
+# The client's copy and photos (some are licensed stock) never go in this public repo.
+/content/theme-content.json
+/content/media/
+# Build output
+/theme/*.zip
+/VERSION

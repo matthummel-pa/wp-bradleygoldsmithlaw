@@ -1,0 +1,141 @@
+{
+  "_note": "Excerpt, meta title, meta description and tags for each article, written from what the article says. Applied by tools/import-content.php. Keyed by post slug. Titles stay near 60 characters and descriptions near 155.",
+  "bullying-in-schools-what-parents-can-do-to-protect-their-child-with-a-disability": {
+    "excerpt": "Disability harassment is a form of discrimination. Learn who to tell first, what information to give, and what schools must do when a child is bullied.",
+    "title": "Bullying and Children With Disabilities: What Parents Can Do",
+    "description": "Children with disabilities are bullied more often. A Pennsylvania special education law firm explains how parents can report bullying and what schools must do.",
+    "tags": ["bullying", "disability harassment", "school safety", "parent advocacy"]
+  },
+  "its-mental-health-awareness-month-shedding-light-on-the-invisible-disability": {
+    "excerpt": "Mental illness is often an invisible disability. Learn the warning signs in children and teens and why untreated problems can affect school and life.",
+    "title": "Mental Health Awareness: The Invisible Disability",
+    "description": "Mental illness is often invisible. Learn the warning signs in children and teens, from school refusal to failing grades, and why untreated illness is serious.",
+    "tags": ["mental health", "depression", "warning signs", "invisible disability"]
+  },
+  "school-districts-soon-responsible-to-address-suicide-prevention": {
+    "excerpt": "A Pennsylvania law required school districts to adopt youth suicide awareness and prevention policies, with training for educators in grades 6 to 12.",
+    "title": "Pennsylvania Schools and Youth Suicide Prevention Policies",
+    "description": "Pennsylvania school districts had to adopt youth suicide awareness and prevention policies and train educators in grades 6 to 12.",
+    "tags": ["suicide prevention", "school policy", "Pennsylvania law", "bullying"]
+  },
+  "tips-and-strategies-to-get-your-child-started-off-on-the-right-track": {
+    "excerpt": "Five steps parents can take in spring to prepare for the next school year, from an end-of-year IEP meeting to touring a new building.",
+    "title": "Five Tips to Prepare Your Child for the Next School Year",
+    "description": "Request an end-of-year IEP meeting, learn the new schedule, tour the new building and more. Five tips for a smoother start to the school year.",
+    "tags": ["IEP", "school transition", "back to school", "summer"]
+  },
+  "understanding-your-right-to-esy": {
+    "excerpt": "The IDEA requires extended school year services when a student needs them to receive FAPE. See the factors a Pennsylvania IEP team must weigh.",
+    "title": "Your Right to Extended School Year (ESY) Services in PA",
+    "description": "Learn when a student is entitled to extended school year services under the IDEA, and the factors Pennsylvania IEP teams must consider.",
+    "tags": ["ESY", "extended school year", "IEP", "FAPE", "IDEA"]
+  },
+  "autism-awareness-what-parents-in-berks-county-really-need-to-know": {
+    "excerpt": "Know the signs of autism and where to find services. A Berks County look at why early diagnosis and early intervention matter.",
+    "title": "Autism Awareness: What Berks County Parents Need to Know",
+    "description": "Do you know the signs of autism and where to find services? Early diagnosis and early intervention matter. A guide for Berks County parents.",
+    "tags": ["autism", "early intervention", "Berks County", "diagnosis"]
+  },
+  "child-find-under-section-504-of-the-rehabilitation-act": {
+    "excerpt": "Section 504 asks a school to look beyond a single diagnosis or test when deciding eligibility. See what Child Find means under Section 504.",
+    "title": "Child Find Under Section 504 of the Rehabilitation Act",
+    "description": "Section 504 works alongside the IDEA. Learn what Child Find means and why a school should not rely on one diagnosis or one assessment.",
+    "tags": ["Section 504", "Child Find", "504 plan", "eligibility", "FAPE"]
+  },
+  "why-you-should-have-medical-assistance-for-your-child": {
+    "excerpt": "Medical Assistance covers services private insurance often does not, such as in-home nursing and behavioral health. Learn why it matters and how to get it.",
+    "title": "Medical Assistance for a Child With Special Needs",
+    "description": "Medical Assistance covers behavioral health, in-home nursing and more that private insurance often does not. See why it matters and how to get it.",
+    "tags": ["medical assistance", "insurance", "behavioral health", "special needs"]
+  },
+  "tips-on-having-a-successful-iep-meeting": {
+    "excerpt": "IEP meetings can feel overwhelming. A few simple steps, starting with building a relationship with the IEP team, help them go well.",
+    "title": "Tips for a Successful IEP Meeting",
+    "description": "IEP meetings can feel overwhelming. Parents who prepare and build relationships with the team can have successful meetings. Practical tips inside.",
+    "tags": ["IEP", "IEP meeting", "parent advocacy", "special education"]
+  },
+  "dont-let-the-sponge-dry-up-the-importance-of-education-during-summer-break": {
+    "excerpt": "Students lose learning over the summer, about two months of math computation skills on average. See why summer education matters.",
+    "title": "Why Summer Learning Matters for Children",
+    "description": "Research shows students lose about two months of grade-level math computation skills over the summer. Learn why summer education matters.",
+    "tags": ["summer learning", "ESY", "summer break", "learning loss"]
+  },
+  "central-auditory-processing-disorder-capd-vs-attention-deficit-hyperactivity-disorder-adhd-how-does-one-distinguish": {
+    "excerpt": "CAPD and ADHD share behaviors such as inattention but call for different treatment. Schools must evaluate carefully to provide the right program.",
+    "title": "CAPD vs. ADHD: How Does One Distinguish?",
+    "description": "Central auditory processing disorder and ADHD can look alike but are treated differently. Why careful school evaluation matters.",
+    "tags": ["CAPD", "ADHD", "auditory processing", "evaluation"]
+  },
+  "youre-a-mean-one-mr-grinch-top-5-tips-for-families-of-children-with-disabilities-this-holiday-season": {
+    "excerpt": "Disrupted schedules and sensory overload can raise stress for children with disabilities. Five tips for a calmer holiday season.",
+    "title": "Holiday Tips for Families of Children With Disabilities",
+    "description": "Holiday schedules and sensory overload can be hard for children with disabilities. Five tips for families to ease stress during the season.",
+    "tags": ["holiday tips", "sensory overload", "ADHD", "autism", "anxiety", "family tips"]
+  },
+  "functional-behavior-assessments": {
+    "excerpt": "Parents can ask a school to conduct a Functional Behavioral Assessment to find out why a behavior happens. See when the IDEA requires one.",
+    "title": "Functional Behavior Assessments (FBAs) in Schools",
+    "description": "An FBA identifies the purpose of a problem behavior to guide IEP interventions. Learn how to request one and when the IDEA requires it.",
+    "tags": ["FBA", "behavior support", "IEP", "IDEA", "discipline"]
+  },
+  "discipline-of-special-education-students": {
+    "excerpt": "Discipline of students with disabilities is one of the most litigated areas of special education law. See who is protected and the limits on suspension.",
+    "title": "Discipline of Students in Special Education",
+    "description": "The IDEA sets specific requirements before a special education student can be disciplined, including limits on suspension. See who is protected.",
+    "tags": ["school discipline", "suspension", "IDEA", "Section 504", "special education law"]
+  },
+  "summer-and-special-needs-how-to-find-the-right-fit": {
+    "excerpt": "Not every child qualifies for extended school year services, and ESY covers only part of the summer. Questions to ask when choosing a summer program.",
+    "title": "Choosing a Summer Program for a Child With Special Needs",
+    "description": "Questions to ask about staff, group size and experience when choosing a summer program for a child with special needs.",
+    "tags": ["summer program", "ESY", "special needs", "parent tips"]
+  },
+  "extended-school-year-services-for-post-21-years-of-age": {
+    "excerpt": "A Pennsylvania Department of Education circular makes clear that students are entitled to ESY in the year they turn 21. See what it says.",
+    "title": "ESY Services for Students Age 21 in Pennsylvania",
+    "description": "Updated Pennsylvania guidance says students are entitled to extended school year services in the year they reach 21. See what it means.",
+    "tags": ["ESY", "age 21", "Pennsylvania Department of Education", "Basic Education Circular", "transition"]
+  },
+  "visual-impairment": {
+    "excerpt": "Visual impairment is an IDEA eligibility category. Learn what May 2017 federal guidance says about children who may qualify.",
+    "title": "Visual Impairment and Special Education Eligibility",
+    "description": "A child does not need a severe visual impairment to qualify under the IDEA. Learn what May 2017 federal guidance says.",
+    "tags": ["visual impairment", "IDEA", "eligibility", "federal guidance"]
+  },
+  "a-list-of-supports-that-can-benefit-children-with-visual-impairments": {
+    "excerpt": "A practical list of classroom supports for children with visual impairments, from tracking guides to preferential seating and rest breaks.",
+    "title": "Classroom Supports for Children With Visual Impairments",
+    "description": "Tracking guides, preferential seating, rest breaks and more: supports that can help children with visual impairments at school.",
+    "tags": ["visual impairment", "classroom supports", "accommodations", "IEP"]
+  },
+  "navigating-rare-and-complex-diagnoses-and-disorders": {
+    "excerpt": "Steps parents can take so a student with a rare or complex diagnosis receives FAPE, from identifying eligibility to helping with the evaluation.",
+    "title": "Rare and Complex Diagnoses: Getting FAPE for Your Child",
+    "description": "How parents can help a school identify eligibility, evaluate and plan for a student with a rare or complex disorder.",
+    "tags": ["rare disorders", "complex diagnosis", "FAPE", "evaluation", "eligibility"]
+  },
+  "transition-to-school-age-programming": {
+    "excerpt": "How the move from Early Intervention to kindergarten works: the transition meeting, the registration form and what the district must do next.",
+    "title": "Early Intervention to School Age: The Transition Process",
+    "description": "In a child’s last year of Early Intervention, a transition meeting sets up kindergarten or first grade. Learn what parents can expect.",
+    "tags": ["early intervention", "transition", "kindergarten", "preschool"]
+  },
+  "school-districts-responsibility-in-regard-to-student-sexual-harassment-and-violence": {
+    "excerpt": "A 2011 federal letter says schools must act promptly to end sexual harassment and violence under Title IX, even when it happens off school grounds.",
+    "title": "School Responsibility for Sexual Harassment and Violence",
+    "description": "Under Title IX, schools must act when they know or should know about sexual harassment or violence. See what the Office for Civil Rights letter says.",
+    "tags": ["Title IX", "sexual harassment", "Office for Civil Rights", "school safety"]
+  },
+  "what-questions-parents-should-ask-when-visiting-special-education-private-or-alternative-schools": {
+    "excerpt": "Questions to ask when visiting a special education private or alternative school, from licensure and class size to teacher certification.",
+    "title": "Questions to Ask When Visiting a Special Education School",
+    "description": "A list of questions about licensure, admissions, class size and teacher certification for parents visiting private or alternative schools.",
+    "tags": ["private school", "alternative school", "school visit", "placement"]
+  },
+  "questions-parents-should-ask-before-signing-a-settlement-agreement": {
+    "excerpt": "Before you sign a settlement agreement with a school district, know which rights and claims you are giving up. Questions to ask first.",
+    "title": "Questions to Ask Before Signing a Settlement Agreement",
+    "description": "Settlement agreements are legally binding and can have lasting consequences. Questions parents should answer before signing one with a school district.",
+    "tags": ["settlement agreement", "dispute resolution", "IDEA", "due process"]
+  }
+}
