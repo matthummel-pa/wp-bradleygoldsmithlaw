@@ -68,6 +68,34 @@ function bgl_button(string $text, string $url): string
     return "<!-- wp:buttons -->\n<div class=\"wp-block-buttons\"><!-- wp:button -->\n<div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"" . esc_url($url) . '">' . esc_html($text) . "</a></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n";
 }
 
+/** A bulleted list block from HTML strings. */
+function bgl_list(array $items): string
+{
+    $out = '<!-- wp:list -->
+<ul class="wp-block-list">';
+
+    foreach ($items as $item) {
+        $out .= "<!-- wp:list-item -->
+<li>{$item}</li>
+<!-- /wp:list-item -->";
+    }
+
+    return $out . '</ul>
+<!-- /wp:list -->
+';
+}
+
+/** One question and answer as a Details block. The page's FAQ schema is built from these. */
+function bgl_faq(string $question, string $answer): string
+{
+    return "<!-- wp:details -->
+<details class=\"wp-block-details\"><summary>{$question}</summary><!-- wp:paragraph -->
+<p>{$answer}</p>
+<!-- /wp:paragraph --></details>
+<!-- /wp:details -->
+";
+}
+
 /**
  * Add one exported file to the media library, once. Returns the attachment ID, or 0.
  */
@@ -405,21 +433,45 @@ foreach ($bgl['pages'] as $page) {
     }
 }
 
-// About: the live copy up to the team heading, then the attorney cards.
-$bgl_about_parts = explode('<!-- wp:heading -->' . "\n" . '<h2 class="wp-block-heading">Meet Our Attorneys</h2>', $bgl_pages['about']['content']);
-$bgl_about = $bgl_page('about', bgl_content($bgl_about_parts[0]) . bgl_heading('Meet Our Attorneys') . bgl_block('bgl/attorneys'));
-
-// Old pandemic page: kept as a draft until the firm decides. See the redirect list in docs/migration.md.
-$bgl_page('covid-19', bgl_content($bgl_pages['covid-19']['content']), ['post_parent' => $bgl_about, 'post_status' => 'draft']);
-$bgl_page('privacy-policy', bgl_content($bgl_pages['privacy-policy']['content']));
-
-// Contact, blog and home: made only when missing.
 $bgl_offices_block = bgl_block(
     'bgl/offices',
     [],
     bgl_block('bgl/office', ['name' => 'Wyomissing', 'practice' => 'Special education and school law', 'address' => 'RE/MAX Building, 1290 Broadcasting Road, Suite 4<br>Wyomissing, PA 19610', 'phone' => '(610) 750-5565', 'fax' => '(610) 750-5575', 'hours' => 'Mon to Fri 8:30 AM to 6:00 PM, Sat 9:00 AM to 1:00 PM'])
     . bgl_block('bgl/office', ['name' => 'Lansdale', 'practice' => 'Estate planning', 'address' => '1690 Sumneytown Pike, Suite 250<br>Lansdale, PA', 'phone' => '(267) 217-3810'])
 );
+
+// About: written only from facts already on the live site or in docs/project-brief.md. Nothing here is new to the firm.
+$bgl_about = $bgl_page(
+    'about',
+    bgl_paragraph('Bradley Goldsmith Law, LLC is a law firm for families of children with special education needs. We help families across Pennsylvania.')
+    . bgl_block('bgl/key-points', [], bgl_heading('At a glance') . bgl_list([
+        'A law firm for families of children with special education needs, serving families across Pennsylvania.',
+        'The first consultation and the record review are <strong>free</strong>.',
+        'We meet in person at our Wyomissing office, or by phone.',
+        'A second office in Lansdale handles estate planning.',
+    ]))
+    . bgl_heading('What we help with')
+    . bgl_block('bgl/cards', [], $bgl_card_blocks . bgl_block('bgl/card', ['title' => 'Estate planning', 'text' => 'Wills, powers of attorney, special needs trusts and guardianship, from our Lansdale office.', 'icon' => 'document']))
+    . bgl_heading('How it works')
+    . $bgl_steps
+    . bgl_heading('Meet our attorneys')
+    . bgl_block('bgl/attorneys')
+    . bgl_heading('Where to find us')
+    . bgl_paragraph('Our Wyomissing office is in the RE/MAX building in Broadcasting Square. It is near the Target shopping plaza.')
+    . $bgl_offices_block
+    . bgl_heading('Common questions')
+    . bgl_faq('Is the first consultation free?', 'Yes. Every family gets a free consultation and a free review of school records.')
+    . bgl_faq('Do I have to come to the office?', 'No. We offer consultations in person at our Wyomissing office or by phone.')
+    . bgl_faq('Which office should I call?', 'Call Wyomissing at <a href="tel:+16107505565">(610) 750-5565</a> for special education and school law. Call Lansdale at <a href="tel:+12672173810">(267) 217-3810</a> for estate planning.')
+    . bgl_block('bgl/panel', [], bgl_heading('Talk to us. The first consultation is free.') . bgl_paragraph('School matter? Call Wyomissing at <a href="tel:+16107505565">(610) 750-5565</a>. Estate planning? Call Lansdale at <a href="tel:+12672173810">(267) 217-3810</a>.') . bgl_button('Free consultation', '/contact/')),
+    ['post_title' => 'About Bradley Goldsmith Law', 'post_excerpt' => 'A Pennsylvania law firm for families of children with special education needs, with offices in Wyomissing and Lansdale.']
+);
+
+// Old pandemic page: kept as a draft until the firm decides. See the redirect list in docs/migration.md.
+$bgl_page('covid-19', bgl_content($bgl_pages['covid-19']['content']), ['post_parent' => $bgl_about, 'post_status' => 'draft']);
+$bgl_page('privacy-policy', bgl_content($bgl_pages['privacy-policy']['content']));
+
+// Contact, blog and home: made only when missing.
 $bgl_contact = $bgl_page('contact', bgl_heading('Ask for a free consultation') . bgl_block('bgl/contact-form') . $bgl_offices_block, [], true);
 $bgl_news = $bgl_page('news', '', ['post_title' => 'News', 'post_excerpt' => 'Plain-English articles for Pennsylvania parents on special education, discipline, and school rights.'], true);
 // Resources hub: guides, a glossary and official links. The intro is a placeholder until the firm approves the copy.

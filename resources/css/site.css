@@ -265,6 +265,15 @@
     padding-inline: 2rem;
   }
 
+  /* The key points box has its own padding, so it keeps the page gutter through its width instead. */
+  .entry-content > .bgl-keypoints {
+    width: min(100% - 4rem, 46rem);
+  }
+
+  .with-sidebar > .entry-content > .bgl-keypoints {
+    width: auto;
+  }
+
   .entry-content > .alignwide,
   .entry-content > :is(.bgl-cards, .bgl-attorneys, .bgl-posts, .bgl-panel, .bgl-offices, .bgl-steps, .bgl-facts) {
     max-width: 75rem;
