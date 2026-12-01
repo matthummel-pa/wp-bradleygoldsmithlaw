@@ -92,7 +92,17 @@ add_filter('bgl_block_data_topics', function (array $data, array $attributes): a
     $parent = get_category_by_slug((string) (($attributes['parent'] ?? '') ?: 'resources'));
     $terms = $parent ? get_categories(['parent' => $parent->term_id, 'hide_empty' => true, 'orderby' => 'name']) : [];
 
+    // One icon per topic; an unknown new topic gets the document icon.
+    $icons = [
+        'add-adhd' => 'person', 'autism' => 'heart', 'behavioral-support' => 'shield', 'bullying' => 'shield',
+        'discipline' => 'document', 'extended-school-year' => 'calendar', 'general-tips' => 'check', 'iep-meetings' => 'chat',
+        'medical-assistance' => 'heart', 'mental-health' => 'heart', 'private-school' => 'book', 'rare-and-complex-disorders' => 'person',
+        'section-504' => 'document', 'settlement' => 'document', 'sexual-harassment' => 'shield', 'transition' => 'signpost',
+        'visual-impairment' => 'book',
+    ];
+
     $data['topics'] = array_map(fn ($term): array => [
+        'icon' => $icons[$term->slug] ?? 'document',
         'name' => $term->name,
         'url' => (string) get_category_link($term),
         'count' => (int) $term->count,

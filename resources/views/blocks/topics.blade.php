@@ -2,6 +2,7 @@
 <div {!! get_block_wrapper_attributes(['class' => 'bgl-topics']) !!}>
   @forelse ($topics ?? [] as $topic)
     <a class="bgl-topic" href="{!! esc_url($topic['url']) !!}">
+      {!! \App\icon($topic['icon'] ?? 'document') !!}
       <span class="bgl-topic__name">{{ $topic['name'] }}</span>
       @if ($topic['text'])
         <span class="bgl-topic__text">{{ $topic['text'] }}</span>

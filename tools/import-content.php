@@ -12,7 +12,7 @@
  * Pass "widgets" to rebuild the header, sidebar and footer widgets from scratch (this replaces edits made on the Widgets screen).
  * Home and Contact are only created when missing, so edits made in the editor are kept.
  * Pass "home" to rebuild the home page from tools/home-content.html (this replaces edits made in the editor).
- * Pass "contact" to rebuild the Contact page layout the same way.
+ * Pass "contact" or "resources" to rebuild those pages the same way.
  */
 
 if (! defined('WP_CLI') || ! WP_CLI) {
@@ -24,7 +24,7 @@ require_once ABSPATH . 'wp-admin/includes/media.php';
 require_once ABSPATH . 'wp-admin/includes/image.php';
 
 $bgl_clean = in_array('clean', $args, true);
-$bgl_folders = array_values(array_diff($args, ['clean', 'widgets', 'home', 'contact']));
+$bgl_folders = array_values(array_diff($args, ['clean', 'widgets', 'home', 'contact', 'resources']));
 $bgl_dir = rtrim($bgl_folders[0] ?? ABSPATH . 'bgl-import', '/\\');
 $bgl_file = $bgl_dir . '/content.json';
 
@@ -583,22 +583,104 @@ $bgl_contact = $bgl_page(
     ! in_array('contact', $args, true)
 );
 $bgl_news = $bgl_page('news', '', ['post_title' => 'News', 'post_excerpt' => 'Plain-English articles for Pennsylvania parents on special education, discipline, and school rights.'], true);
-// Resources hub: guides, a glossary and official links. The intro is a placeholder until the firm approves the copy.
+// Topic descriptions, written from what each topic's articles are about (their titles). They show on the Resources topic cards
+// and on each topic's own page. A description an editor has already written is never replaced.
+$bgl_topic_text = [
+    'add-adhd' => 'How ADHD differs from auditory processing disorder, and why the difference matters at school.',
+    'autism' => 'What parents need to know about autism, with a Berks County focus.',
+    'behavioral-support' => 'Functional behavior assessments and behavior support for students.',
+    'bullying' => 'What parents can do to protect a child with a disability from bullying.',
+    'discipline' => 'How school discipline works for students who receive special education.',
+    'extended-school-year' => 'Summer learning, your right to extended school year services, and finding the right summer fit.',
+    'general-tips' => 'Practical tips for families of children with disabilities.',
+    'iep-meetings' => 'How to prepare for and get more from an IEP meeting.',
+    'medical-assistance' => 'Why families should look into Medical Assistance for a child.',
+    'mental-health' => 'School responsibilities around suicide prevention, and mental health awareness.',
+    'private-school' => 'Questions to ask when visiting special education private or alternative schools.',
+    'rare-and-complex-disorders' => 'Finding your way through rare and complex diagnoses and disorders.',
+    'section-504' => 'Child Find and Section 504 of the Rehabilitation Act.',
+    'settlement' => 'Questions to ask before you sign a settlement agreement.',
+    'sexual-harassment' => 'A school district’s responsibility when students face sexual harassment and violence.',
+    'transition' => 'Planning the move into school-age programming.',
+    'visual-impairment' => 'Supports that can help children with visual impairments.',
+];
+
+foreach ($bgl_topic_text as $slug => $text) {
+    $term = get_term_by('slug', $slug, 'category');
+
+    if ($term && trim((string) $term->description) === '') {
+        wp_update_term($term->term_id, 'category', ['description' => $text]);
+    }
+}
+
+// Resources hub: where to start, topics, a glossary and official sources. General information, not legal advice.
+$bgl_post_path = function (string $slug): string {
+    $found = get_posts(['name' => $slug, 'post_type' => 'post', 'post_status' => 'publish', 'numberposts' => 1, 'fields' => 'ids']);
+
+    return $found ? wp_make_link_relative((string) get_permalink($found[0])) : '';
+};
+$bgl_band = fn (string $background, string $inner): string => bgl_block('bgl/section', ['align' => 'full', 'background' => $background], $inner);
+$bgl_start = [
+    ['IEP meetings', 'I have an IEP meeting coming up.', 'Tips on having a successful IEP meeting.', 'tips-on-having-a-successful-iep-meeting', 'chat'],
+    ['Extended school year', 'Does my child need services over the summer?', 'Understanding your right to extended school year (ESY) services.', 'understanding-your-right-to-esy', 'calendar'],
+    ['Section 504', 'What does Section 504 do for my child?', 'Child Find under Section 504 of the Rehabilitation Act.', 'child-find-under-section-504-of-the-rehabilitation-act', 'document'],
+    ['School discipline', 'My child gets special education and was disciplined.', 'Discipline of special education students.', 'discipline-of-special-education-students', 'shield'],
+    ['Bullying', 'My child with a disability is being bullied.', 'What parents can do to protect their child with a disability.', 'bullying-in-schools-what-parents-can-do-to-protect-their-child-with-a-disability', 'heart'],
+    ['Behavior support', 'The school wants to look at my child’s behavior.', 'Functional behavior assessments.', 'functional-behavior-assessments', 'person'],
+];
+$bgl_start_cards = '';
+
+foreach ($bgl_start as [$label, $question, $text, $slug, $icon]) {
+    if ($bgl_post_path($slug) !== '') {
+        $bgl_start_cards .= bgl_block('bgl/card', ['label' => $label, 'title' => $question, 'text' => $text, 'linkText' => 'Read the guide', 'url' => $bgl_post_path($slug), 'icon' => $icon]);
+    }
+}
+
+$bgl_official = [
+    ['Federal law', 'IDEA: Parents and Families', 'The U.S. Department of Education’s hub for the Individuals with Disabilities Education Act, with a page for parents and families.', 'https://sites.ed.gov/idea/parents-families/', 'book'],
+    ['Pennsylvania', 'State complaints and dispute resolution', 'How Pennsylvania handles special education state complaints, due process and mediation.', 'https://www.pa.gov/agencies/education/programs-and-services/instruction/elementary-and-secondary-education/special-education/state-complaints-and-dispute-resolution', 'document'],
+    ['Pennsylvania', 'Special education regulations and policies', 'The Pennsylvania Department of Education’s special education regulations and policies.', 'https://www.pa.gov/agencies/education/programs-and-services/instruction/elementary-and-secondary-education/special-education/regulations-and-policies', 'signpost'],
+    ['Pennsylvania', 'Special Education ConsultLine', 'A Pennsylvania Department of Education line for parents and advocates with questions about a child’s special education program.', 'https://www.pa.gov/services/education/call-the-special-education-in-pa-consultline', 'phone'],
+];
+$bgl_official_cards = '';
+
+foreach ($bgl_official as [$label, $title, $text, $url, $icon]) {
+    $bgl_official_cards .= bgl_block('bgl/card', ['label' => $label, 'title' => $title, 'text' => $text, 'linkText' => 'Visit the official site', 'url' => $url, 'icon' => $icon]);
+}
+
 $bgl_resources = $bgl_page(
     'resources',
-    bgl_paragraph('Plain-language guides for Pennsylvania families. [Intro to confirm with the firm]')
-    . bgl_heading('Browse by topic')
-    . bgl_block('bgl/topics')
-    . bgl_heading('Newest articles')
-    . bgl_block('bgl/latest-posts', ['count' => 6])
+    $bgl_band('white', bgl_heading('Start with your question') . bgl_paragraph('Start here if you are trying to understand your child’s rights at school. These are plain-language guides for Pennsylvania families. They are general information, not legal advice for your situation.') . bgl_block('bgl/cards', [], $bgl_start_cards))
+    . $bgl_band('tint', bgl_heading('Browse by topic') . bgl_paragraph('Every article is filed under a topic. Pick the one closest to what you are dealing with.') . bgl_block('bgl/topics'))
+    . $bgl_band(
+        'white',
+        bgl_media_text(
+            'jessica-ruscello-196422-unsplash.jpg',
+            'Books lined up on a shelf',
+            bgl_heading('Special education terms, in plain language')
+        . bgl_paragraph('Schools use a lot of short names. Here is what the common ones mean. Each is a general explanation; your own case may turn on details.')
+        . bgl_faq('What is an IEP?', 'An Individualized Education Program is a written plan for a student with a disability who receives special education. A team that includes the parents develops it. It sets out the student’s goals and the services the school will provide.')
+        . bgl_faq('What is a 504 plan?', 'A 504 plan is a written plan under Section 504 of the Rehabilitation Act. It lists accommodations that give a student with a disability equal access at school. It is separate from an IEP.')
+        . bgl_faq('What is IDEA?', 'The Individuals with Disabilities Education Act is the federal law that guarantees eligible children with disabilities a free appropriate public education. It also sets out parents’ rights.')
+        . bgl_faq('What is FAPE?', 'FAPE means free appropriate public education. It is the education public schools must provide, at no cost to the family, to eligible students with disabilities.')
+        . bgl_faq('What is Child Find?', 'Child Find is a school district’s duty to identify children in its area who may have a disability and need special education services.')
+        . bgl_faq('What is extended school year (ESY)?', 'Extended school year services are special education services provided beyond the regular school year, such as in the summer, when a child’s IEP team decides they are needed.')
+        . bgl_faq('What is a manifestation determination?', 'It is a meeting held when a student with an IEP faces a serious change in placement for discipline. The team decides whether the behavior was caused by, or directly related to, the student’s disability.')
+        . bgl_faq('What is due process?', 'Due process is a formal way to resolve a special education disagreement with a school. In Pennsylvania, the Office for Dispute Resolution manages due process and mediation. <a href="https://www.pa.gov/agencies/education/programs-and-services/instruction/elementary-and-secondary-education/special-education/state-complaints-and-dispute-resolution">Read how Pennsylvania handles it</a>.'),
+            'left',
+            34
+        )
+    )
+    . $bgl_band('tint', bgl_heading('Official sources') . bgl_paragraph('When you want the law or the state’s own process in its own words, start with these. They are run by government agencies, not by the firm.') . bgl_block('bgl/cards', [], $bgl_official_cards))
+    . $bgl_band('white', bgl_heading('Newest articles') . bgl_block('bgl/latest-posts', ['count' => 6]))
     . bgl_block('bgl/panel', [], bgl_heading('Talk to us. The first consultation is free.') . bgl_paragraph('School matter? Call Wyomissing at <a href="tel:+16107505565">(610) 750-5565</a>. Estate planning? Call Lansdale at <a href="tel:+12672173810">(267) 217-3810</a>.') . bgl_button('Free consultation', '/contact/')),
-    ['post_title' => 'Resources for Pennsylvania families', 'post_excerpt' => 'Guides, checklists and official links for families navigating special education and school law in Pennsylvania.'],
-    true
+    ['post_title' => 'Resources for Pennsylvania families', 'post_excerpt' => 'Plain-language guides, a glossary of special education terms and links to official sources for Pennsylvania families dealing with school law.'],
+    ! in_array('resources', $args, true)
 );
 
-// The Resources header photo: books on a shelf, shown beside the title.
-if ($bgl_shelf = bgl_media('jessica-ruscello-196422-unsplash.jpg', 'Books lined up on a shelf')) {
-    set_post_thumbnail($bgl_resources, $bgl_shelf);
+// The Resources header photo: children writing at a desk, shown beside the title.
+if ($bgl_writing = bgl_media('santi-vedri-707620-unsplash.jpg', 'Two children writing at a school desk')) {
+    set_post_thumbnail($bgl_resources, $bgl_writing);
 }
 // The home page layout lives in tools/home-content.html. The testimonial there is a placeholder: the client's words come from the export.
 $bgl_home_file = __DIR__ . '/home-content.html';
