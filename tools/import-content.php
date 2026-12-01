@@ -88,6 +88,30 @@ function bgl_image(string $file, string $alt, string $class = ''): string
 ';
 }
 
+/**
+ * A core Media & Text block: a photo beside the words, stacked on phones. The words are block markup.
+ * Written the way core saves it (photo first, the grid puts it on the chosen side), so the editor accepts it.
+ * Without the photo file the words are returned alone.
+ */
+function bgl_media_text(string $file, string $alt, string $inner, string $side = 'right', int $width = 42): string
+{
+    $id = bgl_media($file, $alt);
+    $url = $id ? (string) wp_get_attachment_image_url($id, 'large') : '';
+
+    if ($url === '') {
+        return $inner;
+    }
+
+    $right = $side === 'right';
+    $attrs = ['mediaId' => $id, 'mediaLink' => '', 'mediaType' => 'image', 'mediaWidth' => $width] + ($right ? ['mediaPosition' => 'right'] : []);
+    $columns = $right ? "auto {$width}%" : "{$width}% auto";
+
+    return '<!-- wp:media-text ' . wp_json_encode($attrs) . ' -->
+<div class="wp-block-media-text is-stacked-on-mobile' . ($right ? ' has-media-on-the-right' : '') . '" style="grid-template-columns:' . $columns . '"><figure class="wp-block-media-text__media"><img src="' . esc_url($url) . '" alt="' . esc_attr($alt) . '" class="wp-image-' . $id . ' size-large"/></figure><div class="wp-block-media-text__content">' . $inner . '</div></div>
+<!-- /wp:media-text -->
+';
+}
+
 /** A bulleted list block from HTML strings. */
 function bgl_list(array $items, bool $ordered = false): string
 {
@@ -499,28 +523,38 @@ update_post_meta($bgl_estate, '_wp_page_template', 'template-sidebar.blade.php')
 // About: written only from facts already on the live site or in docs/project-brief.md. Nothing here is new to the firm.
 $bgl_about = $bgl_page(
     'about',
-    bgl_paragraph('Bradley Goldsmith Law, LLC is a law firm for families of children with special education needs. We help families across Pennsylvania.')
-    . bgl_block('bgl/key-points', [], bgl_heading('At a glance') . bgl_list([
-        'A law firm for families of children with special education needs, serving families across Pennsylvania.',
-        'The first consultation and the record review are <strong>free</strong>.',
-        'We meet in person at our Wyomissing office, or by phone.',
-        'A second office in Lansdale handles estate planning.',
-    ]))
-    . bgl_image('neonbrand-426918-unsplash.jpg', 'A teacher and a class of elementary school students at their desks', 'alignwide bgl-photo-wide')
+    bgl_media_text(
+        'neonbrand-426918-unsplash.jpg',
+        'A teacher and a class of elementary school students at their desks',
+        bgl_paragraph('Bradley Goldsmith Law, LLC is a law firm for families of children with special education needs. We help families across Pennsylvania.')
+        . bgl_block('bgl/key-points', [], bgl_heading('At a glance') . bgl_list([
+            'A law firm for families of children with special education needs, serving families across Pennsylvania.',
+            'The first consultation and the record review are <strong>free</strong>.',
+            'We meet in person at our Wyomissing office, or by phone.',
+            'A second office in Lansdale handles estate planning.',
+        ])),
+        'right',
+        40
+    )
     . bgl_heading('What we help with')
     . bgl_block('bgl/cards', [], $bgl_card_blocks . bgl_block('bgl/card', ['title' => 'Estate planning', 'text' => 'Wills, powers of attorney, special needs trusts and guardianship, from our Lansdale office.', 'linkText' => 'Learn more', 'url' => '/practice-areas/estate-planning-attorney/', 'icon' => 'document']))
     . bgl_heading('How it works')
     . $bgl_steps
-    . bgl_image('santi-vedri-707620-unsplash.jpg', 'Two children writing at a school desk', 'alignwide bgl-photo-wide')
     . bgl_heading('Meet our attorneys')
     . bgl_block('bgl/attorneys')
     . bgl_heading('Where to find us')
     . bgl_paragraph('Our Wyomissing office is in the RE/MAX building in Broadcasting Square. It is near the Target shopping plaza.')
     . $bgl_offices_block
-    . bgl_heading('Common questions')
-    . bgl_faq('Is the first consultation free?', 'Yes. Every family gets a free consultation and a free review of school records.')
-    . bgl_faq('Do I have to come to the office?', 'No. We offer consultations in person at our Wyomissing office or by phone.')
-    . bgl_faq('Which office should I call?', 'Call Wyomissing at <a href="tel:+16107505565">(610) 750-5565</a> for special education and school law. Call Lansdale at <a href="tel:+12672173810">(267) 217-3810</a> for estate planning.')
+    . bgl_media_text(
+        'feliphe-schiarolli-445578-unsplash.jpg',
+        'Rows of desks in an empty classroom',
+        bgl_heading('Common questions')
+        . bgl_faq('Is the first consultation free?', 'Yes. Every family gets a free consultation and a free review of school records.')
+        . bgl_faq('Do I have to come to the office?', 'No. We offer consultations in person at our Wyomissing office or by phone.')
+        . bgl_faq('Which office should I call?', 'Call Wyomissing at <a href="tel:+16107505565">(610) 750-5565</a> for special education and school law. Call Lansdale at <a href="tel:+12672173810">(267) 217-3810</a> for estate planning.'),
+        'left',
+        38
+    )
     . bgl_block('bgl/panel', [], bgl_heading('Talk to us. The first consultation is free.') . bgl_paragraph('School matter? Call Wyomissing at <a href="tel:+16107505565">(610) 750-5565</a>. Estate planning? Call Lansdale at <a href="tel:+12672173810">(267) 217-3810</a>.') . bgl_button('Free consultation', '/contact/')),
     ['post_title' => 'About Bradley Goldsmith Law', 'post_excerpt' => 'A Pennsylvania law firm for families of children with special education needs, with offices in Wyomissing and Lansdale.']
 );
@@ -569,6 +603,21 @@ if ($bgl_shelf = bgl_media('jessica-ruscello-196422-unsplash.jpg', 'Books lined 
 // The home page layout lives in tools/home-content.html. The testimonial there is a placeholder: the client's words come from the export.
 $bgl_home_file = __DIR__ . '/home-content.html';
 $bgl_home_content = is_readable($bgl_home_file) ? (string) file_get_contents($bgl_home_file) : '';
+// A band with a photo beside a plain invitation, built here because it needs the photo's address.
+$bgl_home_content = str_replace('<!-- bgl:conversation -->', bgl_block(
+    'bgl/section',
+    ['align' => 'full', 'background' => 'white'],
+    bgl_media_text(
+        'santi-vedri-707620-unsplash.jpg',
+        'Two children writing at a school desk',
+        bgl_heading('Start with a free conversation')
+        . bgl_paragraph('The first consultation and the record review are free. We meet in person at our Wyomissing office, or by phone.')
+        . bgl_paragraph('You do not need the right legal words. Start with a call and we take it from there.')
+        . bgl_button('Request a free consultation', '/contact/'),
+        'right',
+        44
+    )
+), $bgl_home_content);
 // {{media:file.jpg|alt text}} in the layout becomes the attachment ID of that photo from the export.
 $bgl_home_content = (string) preg_replace_callback('/\{\{media:([^|}]+)\|([^}]*)\}\}/', fn (array $found): string => (string) bgl_media($found[1], $found[2]), $bgl_home_content);
 $bgl_home = $bgl_page('home', $bgl_home_content !== '' ? $bgl_home_content : bgl_block('bgl/hero', [], bgl_block('bgl/doors', [], '')) . bgl_block('bgl/section', ['align' => 'full'], bgl_heading('Practice Areas') . bgl_block('bgl/cards', [], $bgl_card_blocks)), [], ! in_array('home', $args, true));
