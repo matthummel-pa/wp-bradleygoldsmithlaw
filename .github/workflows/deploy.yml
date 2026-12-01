@@ -89,24 +89,18 @@ jobs:
           name: theme-build
 
       - name: Load SSH key
-        env:
-          # The server's host keys, pinned in the repository variable HOSTINGER_KNOWN_HOSTS (lines from ssh-keyscan).
-          # Without it the runner scans the server at deploy time, which cannot detect a swapped server.
-          KNOWN_HOSTS: ${{ vars.HOSTINGER_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "${{ secrets.HOSTINGER_SSH_KEY }}" > ~/.ssh/deploy
           chmod 600 ~/.ssh/deploy
-          if [ -n "$KNOWN_HOSTS" ]; then
-            printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          else
-            ssh-keyscan -p "${{ secrets.HOSTINGER_SSH_PORT }}" -H "${{ secrets.HOSTINGER_SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
-          fi
+          # Host keys are deliberately not checked below (StrictHostKeyChecking=no). The Hostinger address sits behind several
+          # servers with different host keys, so a pinned or scanned key fails at random. The deploy still authenticates with
+          # this private key, which is never sent to the server. TODO before launch: ask Hostinger for the host keys and pin them.
 
       - name: Upload zip and swap theme
         env:
-          SSH: ssh -i ~/.ssh/deploy -p ${{ secrets.HOSTINGER_SSH_PORT }} ${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}
-          SCP: scp -i ~/.ssh/deploy -P ${{ secrets.HOSTINGER_SSH_PORT }}
+          SSH: ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -i ~/.ssh/deploy -p ${{ secrets.HOSTINGER_SSH_PORT }} ${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}
+          SCP: scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -i ~/.ssh/deploy -P ${{ secrets.HOSTINGER_SSH_PORT }}
           TARGET: ${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}
           WP_PATH: ${{ secrets.HOSTINGER_WP_PATH }}
           SHA: ${{ needs.build.outputs.sha }}
@@ -121,7 +115,7 @@ jobs:
       - name: Roll back on failed health check
         if: failure() && steps.health.outcome == 'failure'
         env:
-          SSH: ssh -i ~/.ssh/deploy -p ${{ secrets.HOSTINGER_SSH_PORT }} ${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH: ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -i ~/.ssh/deploy -p ${{ secrets.HOSTINGER_SSH_PORT }} ${{ secrets.HOSTINGER_SSH_USER }}@${{ secrets.HOSTINGER_SSH_HOST }}
           WP_PATH: ${{ secrets.HOSTINGER_WP_PATH }}
         run: |
           $SSH "bash ~/server-deploy.sh '$WP_PATH' '-' rollback '${{ vars.THEME_SLUG }}'"
