@@ -496,7 +496,7 @@ if (! get_option('bgl_import_widgets') || in_array('widgets', $args, true)) {
     ];
     $areas['header-navigation'] = ! empty($areas['header-navigation']) ? $areas['header-navigation'] : [$menu_widget('', $bgl_main)];
     $areas['header-cta'] = [$block_widget(bgl_button('Free consultation', '/contact/'))];
-    $areas['sidebar-primary'] = [$block_widget(bgl_block('bgl/toc')), $block_widget($talk)];
+    $areas['sidebar-primary'] = [$block_widget(bgl_block('bgl/toc')), $block_widget(bgl_block('bgl/attorney-list')), $block_widget($talk)];
     // Footer "About Us": the same words as the current site's footer.
     $areas['footer-1'] = [$block_widget(
         bgl_heading('About Us')

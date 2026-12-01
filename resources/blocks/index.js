@@ -96,6 +96,7 @@ const blocks = {
   'bgl/copyright': { edit: serverEdit('bgl/copyright', 'bgl-copyright'), save: saveNothing },
   'bgl/toc': { edit: serverEdit('bgl/toc', 'bgl-toc'), save: saveNothing },
   'bgl/attorneys': { edit: serverEdit('bgl/attorneys', 'bgl-attorneys'), save: saveNothing },
+  'bgl/attorney-list': { edit: serverEdit('bgl/attorney-list', 'bgl-attorney-list'), save: saveNothing },
   'bgl/latest-posts': {
     edit: serverEdit('bgl/latest-posts', 'bgl-posts', [
       ['category', __('Only this category (its slug, optional)', 'sage')],
