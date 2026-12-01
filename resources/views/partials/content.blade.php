@@ -11,7 +11,7 @@
   @endif
   @if ($category)
     {{-- A real link to the topic, lifted above the card's clickable title area. --}}
-    <a class="bgl-pill post-card__topic" href="{!! esc_url(get_category_link($category)) !!}">{{ $category->name }}</a>
+    <a class="bgl-pill post-card__topic" href="{!! esc_url(get_category_link($category)) !!}"><span class="sr-only">{{ __('Topic:', 'sage') }} </span>{{ $category->name }}</a>
   @endif
   <h2 class="post-card__title">
     <a href="{!! esc_url(get_permalink()) !!}">{!! get_the_title() !!}</a>
@@ -26,7 +26,10 @@
       {{-- translators: %d is the number of minutes to read an article. --}}
       · {{ sprintf(__('%d min read', 'sage'), \App\reading_time()) }}
     </p>
-    {{-- The title link already covers the card, so this cue is for sighted visitors only. --}}
-    <span class="post-card__more" aria-hidden="true">{{ __('Read the article', 'sage') }} {!! \App\icon('arrow') !!}</span>
+    {{-- The card itself is not a link. The title and this link are. The hidden words give every "Read" link its own name. --}}
+    <a class="post-card__more" href="{!! esc_url(get_permalink()) !!}">
+      {{ __('Read the full article', 'sage') }}<span class="sr-only">: {!! wp_strip_all_tags(get_the_title()) !!}</span>
+      {!! \App\icon('arrow') !!}
+    </a>
   </div>
 </article>

@@ -33,3 +33,16 @@ add_filter('widget_nav_menu_args', function (array $args, $navMenu, array $widge
 
     return $args;
 }, 10, 4);
+
+/**
+ * Tell screen reader users when a social icon link opens a new tab (WCAG 3.2.5, and clearer link names under 2.4.4).
+ *
+ * @link https://developer.wordpress.org/reference/hooks/render_block_this-name/
+ */
+add_filter('render_block_core/social-link', function (string $html): string {
+    if (! str_contains($html, 'target="_blank"') || str_contains($html, 'new tab')) {
+        return $html;
+    }
+
+    return (string) preg_replace('~</a>~', '<span class="screen-reader-text">' . esc_html__('(opens in a new tab)', 'sage') . '</span></a>', $html, 1);
+});

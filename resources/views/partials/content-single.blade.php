@@ -75,7 +75,10 @@
               @if ($item['excerpt'])
                 <div class="post-card__excerpt"><p>{{ $item['excerpt'] }}</p></div>
               @endif
-              <span class="post-card__more" aria-hidden="true">{{ __('Read the article', 'sage') }} {!! \App\icon('arrow') !!}</span>
+              <a class="post-card__more" href="{!! esc_url($item['url']) !!}">
+                {{ __('Read the full article', 'sage') }}<span class="sr-only">: {!! wp_strip_all_tags($item['title']) !!}</span>
+                {!! \App\icon('arrow') !!}
+              </a>
             </article>
           @endforeach
         </div>

@@ -12,6 +12,17 @@ The repo root is the theme folder: `wp-content/themes/wp-bradleygoldsmithlaw`.
 | Staging | https://bradleygoldsmith.matthummel.com |
 | Status | In development. Not live |
 
+## Documentation and support
+
+| | |
+|---|---|
+| [`docs/README.md`](docs/README.md) | Index of every guide |
+| [`docs/admin-guide.md`](docs/admin-guide.md) | For editors: pages, articles, excerpts, settings, Google keys |
+| [`docs/troubleshooting.md`](docs/troubleshooting.md) | Symptom, cause, fix |
+| [`package/README.md`](package/README.md) | Install the theme and starting content on a staging site |
+
+**Support.** Open an issue on this repository with the page address, what you expected, what happened and when. For anything urgent about the live site, use the contact details in your support agreement. The client owns the domain, hosting, database and code.
+
 ## Quick start
 
 ```bash
@@ -43,6 +54,7 @@ All blocks are dynamic: `block.json` in `resources/blocks/<name>/`, a Blade view
 | `bgl/attorneys` | Attorney cards with a bio dialog |
 | `bgl/testimonial` | One client quote |
 | `bgl/latest-posts` | Newest articles, optionally from one category |
+| `bgl/topics` | Topic cards with article counts |
 | `bgl/panel` | Navy call-to-action panel |
 | `bgl/offices`, `bgl/office` | Office name, service, address, phone, hours |
 | `bgl/contact-form` | Consultation form |
@@ -71,6 +83,14 @@ Settings > Theme Settings (`app/settings.php`, `app/settings-tabs.php`, `app/fon
 
 Posts to `POST /wp-json/bgl/v1/consultation` (`app/forms.php`). Requests are emailed and never stored. Spam checks: honeypot, signed timestamp, and five requests an hour per IP. Fields are validated server-side against the configured field list.
 
+### News
+
+The News page lists every article on one page. Topic buttons and a search box filter the cards in the browser without reloading (`resources/js/news-filter.js`); the chosen topic is kept in the address as `#topic`, and without JavaScript the buttons are links to each topic page. Cards are not links themselves: the title and a "Read the full article" link are, and the link carries the article title for screen readers. Cards show the written excerpt only. Each article's excerpt, search title, search description and tags are in `tools/post-seo.json` and are applied by the importer.
+
+### Accessibility
+
+WCAG 2.2 AA is the target. There is a public Accessibility Statement page, which needs the firm's approval before launch, and a screen reader pass has not been done yet. `docs/troubleshooting.md` and the admin guide cover what editors should check.
+
 ### SEO
 
 `app/schema.php` prints a meta description and JSON-LD (`LegalService` with both offices, `Person` on attorney pages, `Article` on posts). It switches itself off when Rank Math, Yoast, AIOSEO or SEOPress is active.
@@ -98,6 +118,10 @@ Design tokens live in `resources/css/tokens.css` (`@theme static`). Vite generat
 - WCAG 2.2 AA: one `h1` per page, visible focus, logical CSS properties for RTL, reduced motion respected.
 - No hard-coded copy or section markup in templates. Content comes from blocks, widgets and settings.
 - Branch from `main`, open a pull request, squash merge. Do not push to `main`.
+
+## Staging package
+
+`package/` holds an installer and a build script that produce a zip with the theme, the starting content (`theme-content.json`) and the photos. The content and photos are client property and are not committed. See [`package/README.md`](package/README.md).
 
 ## Content migration
 
