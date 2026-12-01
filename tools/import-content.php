@@ -592,7 +592,22 @@ $bgl_menu = function (string $name, array $items): int {
 };
 
 $bgl_main = $bgl_menu('Main menu', [[$bgl_practice, 'Practice Areas'], ['Attorneys', '/attorneys/'], [$bgl_about, 'About'], [$bgl_resources, 'Resources'], $bgl_news, [$bgl_contact, 'Contact']]);
-$bgl_areas = $bgl_menu('Practice areas', array_values(array_filter(array_map(fn (array $card): int => $bgl_ids[basename(untrailingslashit($card['url']))] ?? 0, $bgl_cards))));
+$bgl_short = ['special-education' => 'Special education', 'discipline' => 'School discipline', 'bullying' => 'School bullying', 'truancy' => 'Truancy', 'advocacy' => 'IEP and 504 advocacy', 'juvenile-justice' => 'Juvenile justice'];
+$bgl_area_items = [];
+
+foreach ($bgl_cards as $card) {
+    $slug = basename(untrailingslashit($card['url']));
+
+    if (! empty($bgl_ids[$slug])) {
+        $bgl_area_items[] = [$bgl_ids[$slug], $bgl_short[$slug] ?? $card['title']];
+    }
+}
+
+if (! empty($bgl_ids['estate-planning'])) {
+    $bgl_area_items[] = [$bgl_ids['estate-planning'], 'Estate planning'];
+}
+
+$bgl_areas = $bgl_menu('Practice areas', $bgl_area_items);
 $bgl_firm = $bgl_menu('The firm', [[$bgl_about, 'About'], ['Attorneys', '/attorneys/'], [$bgl_resources, 'Resources'], $bgl_news, [$bgl_contact, 'Contact'], $bgl_ids['privacy-policy']]);
 
 /* ---------- Widgets (header, sidebar, footer). Done once; after that the Widgets screen owns them. ---------- */
@@ -634,21 +649,27 @@ if (! get_option('bgl_import_widgets') || in_array('widgets', $args, true)) {
 
     $areas['header-navigation'] = $nav_alive ? $areas['header-navigation'] : [$menu_widget('', $bgl_main)];
     $areas['header-cta'] = [$block_widget(bgl_button('Free consultation', '/contact/'))];
-    $areas['sidebar-primary'] = [$block_widget(bgl_block('bgl/toc')), $block_widget(bgl_block('bgl/attorney-list')), $block_widget($talk)];
+    $areas['sidebar-primary'] = [$block_widget(bgl_block('bgl/toc')), $block_widget(bgl_block('bgl/attorney-list')), $block_widget(bgl_heading('Visit us') . bgl_block('bgl/locations')), $block_widget($talk)];
     // Footer "About Us": the same words as the current site's footer.
     $areas['footer-1'] = [$block_widget(
         bgl_heading('About Us')
+        . '<!-- wp:paragraph {"className":"footer-brand"} -->
+<p class="footer-brand">Bradley Goldsmith Law, LLC</p>
+<!-- /wp:paragraph -->
+'
         . bgl_paragraph('Bradley Goldsmith Law, LLC specializes in educational services for children. The firm provides outstanding legal assistance and advocacy to families with educationally related needs in Pennsylvania.')
+        // Firm profiles only. The LinkedIn address in the brief is a personal profile, so it is left out.
+        . '<!-- wp:social-links {"openInNewTab":true,"className":"is-style-logos-only"} -->
+<ul class="wp-block-social-links is-style-logos-only"><!-- wp:social-link {"url":"https://www.facebook.com/BradleyGoldsmithLaw/","service":"facebook","label":"Bradley Goldsmith Law on Facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bradley_goldsmith_law/","service":"instagram","label":"Bradley Goldsmith Law on Instagram"} /--></ul>
+<!-- /wp:social-links -->
+'
         . bgl_paragraph('<a href="mailto:info@bradleygoldsmithlaw.com">info@bradleygoldsmithlaw.com</a>')
+        . bgl_button('Free consultation', '/contact/')
     )];
     $areas['footer-2'] = [$menu_widget('Practice areas', $bgl_areas)];
     $areas['footer-3'] = [$menu_widget('The firm', $bgl_firm)];
     // Locations: each office is labelled with the service it handles.
-    $areas['footer-4'] = [$block_widget(
-        bgl_heading('Locations')
-        . bgl_paragraph('<strong>Special Education</strong><br>RE/MAX Building, 1290 Broadcasting Road, Suite 4<br>Wyomissing, PA 19610<br>Phone <a href="tel:+16107505565">(610) 750-5565</a><br>Fax (610) 750-5575')
-        . bgl_paragraph('<strong>Estate Planning</strong><br>1690 Sumneytown Pike, Suite 250<br>Lansdale, PA<br>Phone <a href="tel:+12672173810">(267) 217-3810</a>')
-    )];
+    $areas['footer-4'] = [$block_widget(bgl_heading('Locations') . bgl_block('bgl/locations'))];
     $areas['footer-legal'] = [$block_widget(bgl_block('bgl/copyright')), $block_widget(bgl_paragraph('<a href="/privacy-policy/">Privacy Policy</a>'))];
 
     // Drop widgets from an earlier run that no area uses any more.

@@ -13,3 +13,23 @@ namespace App;
  * @link https://developer.wordpress.org/reference/hooks/excerpt_more/
  */
 add_filter('excerpt_more', fn (): string => ' &hellip;');
+
+/**
+ * Give a menu widget with no title a useful landmark name: the menu's own name, not the bare word "Menu".
+ * Screen reader users list navigation landmarks by name, so "Main menu" and "The firm" tell them apart.
+ *
+ * @link https://developer.wordpress.org/reference/hooks/widget_nav_menu_args/
+ *
+ * @param  array<string, mixed>  $args  Arguments for wp_nav_menu().
+ * @param  \WP_Term  $navMenu  The menu shown by the widget.
+ * @param  array<string, mixed>  $widgetArgs  Widget display arguments.
+ * @param  array<string, mixed>  $instance  Widget settings.
+ * @return array<string, mixed>
+ */
+add_filter('widget_nav_menu_args', function (array $args, $navMenu, array $widgetArgs, array $instance): array {
+    if (trim((string) ($instance['title'] ?? '')) === '' && isset($navMenu->name)) {
+        $args['container_aria_label'] = $navMenu->name;
+    }
+
+    return $args;
+}, 10, 4);

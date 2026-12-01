@@ -538,6 +538,82 @@
     transform: scaleX(-1);
   }
 
+  /* ---------- Offices, compact (sidebar and footer) ---------- */
+  .bgl-locations {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .bgl-location {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .bgl-location + .bgl-location {
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--color-mist);
+  }
+
+  .bgl-location__name {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .bgl-location__practice,
+  .bgl-location__hours,
+  .bgl-location__links,
+  .bgl-location__address {
+    margin: 0;
+  }
+
+  .bgl-location__practice {
+    color: var(--color-slate);
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .bgl-location__address {
+    font-style: normal;
+  }
+
+  .bgl-location__hours span {
+    font-weight: 700;
+  }
+
+  .bgl-location__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    padding-block-start: 0.25rem;
+  }
+
+  /* Links stay at least 24px tall (WCAG 2.5.8). */
+  .bgl-location__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    font-weight: 700;
+  }
+
+  .site-footer .bgl-location + .bgl-location {
+    border-color: var(--color-deep-blue);
+  }
+
+  .site-footer .bgl-location__name {
+    color: var(--color-white);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+  }
+
+  .site-footer .bgl-location__practice {
+    color: var(--color-mist);
+  }
+
   /* ---------- Topic cards (Resources hub) ---------- */
   .bgl-topics {
     display: grid;

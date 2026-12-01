@@ -1,6 +1,6 @@
 {{-- "Your attorneys" compact list (bgl/attorney-list). Data comes from the bgl_block_data_attorney-list filter. --}}
 @if (count($attorneys ?? []) > 0)
-  <aside {!! get_block_wrapper_attributes(['class' => 'bgl-attorney-list']) !!} aria-labelledby="bgl-attorney-list-title">
+  <section {!! get_block_wrapper_attributes(['class' => 'bgl-attorney-list']) !!} aria-labelledby="bgl-attorney-list-title">
     <h2 class="bgl-attorney-list__title" id="bgl-attorney-list-title">{{ __('Your attorneys', 'sage') }}</h2>
     <ul>
       @foreach ($attorneys as $attorney)
@@ -16,7 +16,7 @@
         </li>
       @endforeach
     </ul>
-  </aside>
+  </section>
 @elseif (current_user_can('edit_posts'))
   <p {!! get_block_wrapper_attributes(['class' => 'bgl-attorney-list']) !!}>{{ __('No attorneys yet. Add them under Attorneys in the dashboard.', 'sage') }}</p>
 @endif

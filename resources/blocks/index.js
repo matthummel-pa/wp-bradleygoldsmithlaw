@@ -96,6 +96,7 @@ const blocks = {
   'bgl/copyright': { edit: serverEdit('bgl/copyright', 'bgl-copyright'), save: saveNothing },
   'bgl/toc': { edit: serverEdit('bgl/toc', 'bgl-toc'), save: saveNothing },
   'bgl/attorneys': { edit: serverEdit('bgl/attorneys', 'bgl-attorneys'), save: saveNothing },
+  'bgl/locations': { edit: serverEdit('bgl/locations', 'bgl-locations'), save: saveNothing },
   'bgl/attorney-list': { edit: serverEdit('bgl/attorney-list', 'bgl-attorney-list'), save: saveNothing },
   'bgl/topics': {
     edit: serverEdit('bgl/topics', 'bgl-topics', [['parent', __('Parent category (its slug)', 'sage')]]),
@@ -129,7 +130,6 @@ const blocks = {
   'bgl/key-points': {
     edit: containerEdit({
       className: 'bgl-keypoints',
-      tagName: 'aside',
       template: [
         ['core/heading', { level: 2, content: __('Key points', 'sage') }],
         ['core/list'],

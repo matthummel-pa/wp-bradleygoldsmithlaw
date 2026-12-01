@@ -107,6 +107,72 @@
     padding-block: 4rem 2.5rem;
   }
 
+  /* The wide first column holds the name, a sentence about the firm and the social links. */
+  @media (width >= 64rem) {
+    .site-footer__columns {
+      grid-template-columns: 1.4fr 1.2fr 0.9fr 1.3fr;
+      gap: 3rem;
+    }
+  }
+
+  .site-footer .footer-brand {
+    margin-block-end: 0.75rem;
+    color: var(--color-white);
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  /* Social icons: logos only, each a 44px target. The link names come from the block (for example "Facebook").
+     Core's stylesheet is not in a cascade layer, so it beats ordinary theme rules; "important" is the layer-safe way to win. */
+  .site-footer .wp-block-social-links {
+    gap: 0.25rem;
+    margin-block: 0.75rem;
+    padding: 0;
+  }
+
+  .site-footer .wp-block-social-links .wp-social-link {
+    background: transparent !important;
+    color: var(--color-white) !important;
+  }
+
+  .site-footer .wp-block-social-links .wp-social-link a {
+    padding: 0.625rem !important;
+    border-radius: 50%;
+    color: inherit !important;
+  }
+
+  .site-footer .wp-block-social-links .wp-social-link svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .site-footer .wp-block-social-links .wp-social-link a:is(:hover, :focus-visible) {
+    background: var(--color-deep-blue);
+    color: var(--color-gold) !important;
+  }
+
+  /* Phone numbers, the email address and the legal links are at least 24px tall (WCAG 2.5.8). */
+  .site-header__utility p a,
+  .site-footer p a,
+  .site-footer__legal a {
+    display: inline-block;
+    padding-block: 0.25rem;
+  }
+
+  /* Padded blocks keep their own padding inside a page with a sidebar. */
+  .with-sidebar > .entry-content > .bgl-keypoints {
+    padding-inline: 1.75rem;
+  }
+
+  /* In the narrower column beside a sidebar, three fact tiles read better stacked than as two and one. */
+  @media (width >= 64rem) and (width < 90rem) {
+    .with-sidebar .bgl-facts {
+      grid-template-columns: 1fr;
+    }
+  }
+
   .site-footer .widget__title {
     margin-block-end: 0.5rem;
     color: var(--color-gold);

@@ -41,6 +41,18 @@ function offices(): array
 }
 
 /**
+ * Data for the compact offices block: the same offices the Contact page shows.
+ *
+ * @param  array<string, mixed>  $data  View data.
+ * @return array<string, mixed>
+ */
+add_filter('bgl_block_data_locations', function (array $data): array {
+    $data['offices'] = offices();
+
+    return $data;
+});
+
+/**
  * A Google Maps link that opens directions or the map for an address typed in the editor.
  *
  * @link https://developers.google.com/maps/documentation/urls/get-started#search-action
