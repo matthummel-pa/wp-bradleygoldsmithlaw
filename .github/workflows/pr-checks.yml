@@ -1,0 +1,60 @@
+name: PR checks
+
+# Runs on every pull request so the two checks that protect `main` (build, wp-review) can pass.
+# The deploy workflow still builds again on merge.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+      - run: npm ci && npm run build
+
+      - name: Vite manifest exists
+        run: test -f public/build/manifest.json || test -f public/build/.vite/manifest.json
+
+  wp-review:
+    name: wp-review
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+
+      - run: composer install --no-interaction --prefer-dist
+
+      # Code style (Pint, WordPress-style rules in pint.json).
+      - run: vendor/bin/pint --test
+
+      # Every PHP file parses.
+      - name: PHP syntax
+        run: find app tools functions.php -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
