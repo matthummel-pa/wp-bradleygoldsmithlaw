@@ -582,8 +582,8 @@ $bgl_bring = bgl_heading('Helpful to have ready')
         . bgl_block('bgl/fact', ['title' => 'Letters from the school', 'icon' => 'chat'])
         . bgl_block('bgl/fact', ['title' => 'Evaluations', 'icon' => 'book'])
         . bgl_block('bgl/fact', ['title' => 'Discipline notices', 'icon' => 'shield'])
-    )
-    . bgl_paragraph('<strong>Do not have them? Call anyway.</strong>');
+        . bgl_block('bgl/fact', ['title' => 'Do not have them? Call anyway.', 'icon' => 'phone'])
+    );
 $bgl_column = fn (string $content, int $width): string => '<!-- wp:column {"width":"' . $width . '%"} -->
 <div class="wp-block-column" style="flex-basis:' . $width . '%">' . $content . '</div>
 <!-- /wp:column -->
