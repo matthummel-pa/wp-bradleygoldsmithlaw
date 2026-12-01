@@ -668,10 +668,16 @@ if (! get_option('bgl_import_widgets') || in_array('widgets', $args, true)) {
     $areas['wp_inactive_widgets'] = array_merge($areas['wp_inactive_widgets'] ?? [], $areas['sidebar-primary'] ?? []);
     // The firm's motto, kept from the current header, then one phone line per service.
     $motto = "<!-- wp:quote -->\n<blockquote class=\"wp-block-quote\"><!-- wp:paragraph -->\n<p>“A Child Miseducated is a Child Lost”</p>\n<!-- /wp:paragraph --><cite>John F. Kennedy</cite></blockquote>\n<!-- /wp:quote -->\n";
+    // Firm profiles only (the LinkedIn address in the brief is a personal profile). Used in the top bar and the footer.
+    $bgl_social = '<!-- wp:social-links {"openInNewTab":true,"className":"is-style-logos-only"} -->
+<ul class="wp-block-social-links is-style-logos-only"><!-- wp:social-link {"url":"https://www.facebook.com/BradleyGoldsmithLaw/","service":"facebook","label":"Bradley Goldsmith Law on Facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bradley_goldsmith_law/","service":"instagram","label":"Bradley Goldsmith Law on Instagram"} /--></ul>
+<!-- /wp:social-links -->
+';
     $areas['header-utility'] = [
         $block_widget($motto),
         $block_widget(bgl_paragraph('Special Education <a href="tel:+16107505565">(610) 750-5565</a>')),
         $block_widget(bgl_paragraph('Estate Planning <a href="tel:+12672173810">(267) 217-3810</a>')),
+        $block_widget($bgl_social),
     ];
     // Keep the header menu the editor chose, unless it points at a menu that no longer exists.
     $nav_alive = false;
@@ -694,10 +700,7 @@ if (! get_option('bgl_import_widgets') || in_array('widgets', $args, true)) {
 '
         . bgl_paragraph('Bradley Goldsmith Law, LLC specializes in educational services for children. The firm provides outstanding legal assistance and advocacy to families with educationally related needs in Pennsylvania.')
         // Firm profiles only. The LinkedIn address in the brief is a personal profile, so it is left out.
-        . '<!-- wp:social-links {"openInNewTab":true,"className":"is-style-logos-only"} -->
-<ul class="wp-block-social-links is-style-logos-only"><!-- wp:social-link {"url":"https://www.facebook.com/BradleyGoldsmithLaw/","service":"facebook","label":"Bradley Goldsmith Law on Facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bradley_goldsmith_law/","service":"instagram","label":"Bradley Goldsmith Law on Instagram"} /--></ul>
-<!-- /wp:social-links -->
-'
+        . $bgl_social
         . bgl_paragraph('<a href="mailto:info@bradleygoldsmithlaw.com">info@bradleygoldsmithlaw.com</a>')
         . bgl_button('Free consultation', '/contact/')
     )];

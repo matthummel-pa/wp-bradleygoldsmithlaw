@@ -226,31 +226,31 @@
     line-height: 1.15;
   }
 
-  /* Social icons: logos only, each a 44px target. The link names come from the block (for example "Facebook").
+  /* Social icons (footer and top bar): logos only, each a 44px target. The link names come from the block (for example "Facebook").
      Core's stylesheet is not in a cascade layer, so it beats ordinary theme rules; "important" is the layer-safe way to win. */
-  .site-footer .wp-block-social-links {
+  :is(.site-footer, .site-header__utility) .wp-block-social-links {
     gap: 0.25rem;
     margin-block: 0.75rem;
     padding: 0;
   }
 
-  .site-footer .wp-block-social-links .wp-social-link {
+  :is(.site-footer, .site-header__utility) .wp-block-social-links .wp-social-link {
     background: transparent !important;
     color: var(--color-white) !important;
   }
 
-  .site-footer .wp-block-social-links .wp-social-link a {
+  :is(.site-footer, .site-header__utility) .wp-block-social-links .wp-social-link a {
     padding: 0.625rem !important;
     border-radius: 50%;
     color: inherit !important;
   }
 
-  .site-footer .wp-block-social-links .wp-social-link svg {
+  :is(.site-footer, .site-header__utility) .wp-block-social-links .wp-social-link svg {
     width: 1.5rem;
     height: 1.5rem;
   }
 
-  .site-footer .wp-block-social-links .wp-social-link a:is(:hover, :focus-visible) {
+  :is(.site-footer, .site-header__utility) .wp-block-social-links .wp-social-link a:is(:hover, :focus-visible) {
     background: var(--color-deep-blue);
     color: var(--color-gold) !important;
   }
@@ -965,8 +965,11 @@
   .language-menu summary {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 0.375rem;
+    min-width: 2.75rem;
     min-height: 2.75rem;
+    border-radius: 50%;
     color: var(--color-white);
     font-weight: 600;
     cursor: pointer;
@@ -1250,6 +1253,27 @@
 
     .site-header__nav .menu a {
       white-space: nowrap;
+    }
+  }
+
+  /* In the top bar the social icons sit level with the text, not in a footer-sized block. */
+  .site-header__utility .wp-block-social-links {
+    margin-block: 0;
+  }
+
+  /* 36px targets in the top bar (the minimum is 24px) so the row fits on one line. */
+  .site-header__utility .wp-block-social-links .wp-social-link a {
+    padding: 0.375rem !important;
+  }
+
+  /* Between a tablet and a full desktop the top bar is tight too: closer items and slightly smaller text. */
+  @media (width >= 64rem) and (width < 80rem) {
+    .site-header__utility .site-header__row {
+      column-gap: 1rem;
+    }
+
+    .site-header__utility .widget {
+      font-size: 0.9375rem;
     }
   }
 

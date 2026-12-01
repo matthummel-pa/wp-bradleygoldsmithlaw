@@ -8,7 +8,8 @@
       <span class="sr-only">{{ __('Language', 'sage') }}:</span>
       @foreach ($languages as $language)
         @if ($language['current'])
-          <span lang="{{ $language['code'] }}">{{ $language['label'] }}</span>
+          {{-- Icon only: the current language is kept for screen readers. --}}
+          <span class="sr-only" lang="{{ $language['code'] }}">{{ $language['label'] }}</span>
         @endif
       @endforeach
     </summary>
