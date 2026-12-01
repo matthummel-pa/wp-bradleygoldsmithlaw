@@ -102,8 +102,9 @@ function meta_description(): string
     if (is_home() && ! is_front_page()) {
         // The News index: the intro line typed on the News page.
         $blog = (int) get_option('page_for_posts');
+        $written = $blog ? trim((string) get_post_meta($blog, '_bgl_seo_description', true)) : '';
 
-        return $blog ? wp_strip_all_tags((string) get_post_field('post_excerpt', $blog)) : '';
+        return $written !== '' ? $written : ($blog ? wp_strip_all_tags((string) get_post_field('post_excerpt', $blog)) : '');
     }
 
     if (! is_singular()) {
@@ -111,6 +112,13 @@ function meta_description(): string
     }
 
     $post = get_queried_object();
+    // A description written for search results wins over the excerpt, which is written for the article cards.
+    $written = trim((string) get_post_meta($post->ID, '_bgl_seo_description', true));
+
+    if ($written !== '') {
+        return $written;
+    }
+
     $text = has_excerpt($post) ? get_the_excerpt($post) : wp_strip_all_tags(strip_shortcodes(do_blocks($post->post_content)));
     $text = trim((string) preg_replace('/\s+/', ' ', wp_strip_all_tags($text)));
 
@@ -298,3 +306,28 @@ add_action('wp_head', function (): void {
     // wp_json_encode() escapes "<" and ">" with these flags, so the JSON cannot close the script tag.
     echo '<script type="application/ld+json">' . wp_json_encode(['@context' => 'https://schema.org', '@graph' => schema_graph()], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }, 5);
+
+/**
+ * The search title written for an article, when no SEO plugin is supplying titles.
+ *
+ * @link https://developer.wordpress.org/reference/hooks/document_title_parts/
+ *
+ * @param  array<string, string>  $parts  Title parts.
+ * @return array<string, string>
+ */
+add_filter('document_title_parts', function (array $parts): array {
+    $news = is_home() && ! is_front_page();
+
+    if (seo_plugin_active() || ! (is_singular('post') || $news)) {
+        return $parts;
+    }
+
+    $id = $news ? (int) get_option('page_for_posts') : (int) get_queried_object_id();
+    $written = trim((string) get_post_meta($id, '_bgl_seo_title', true));
+
+    if ($written !== '') {
+        $parts['title'] = $written;
+    }
+
+    return $parts;
+});

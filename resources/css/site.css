@@ -1030,6 +1030,68 @@
     color: var(--color-white);
   }
 
+  /* ---------- News index: same-page topic filter ---------- */
+  /* display:flex on the card would win over the hidden attribute, so say it again here. */
+  .post-card[hidden],
+  .news-empty[hidden],
+  .news-filter__search[hidden] {
+    display: none;
+  }
+
+  .news-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .news-filter .category-nav a[data-filter] {
+    min-height: 2.75rem;
+    align-content: center;
+  }
+
+  .news-filter__search {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    max-width: 28rem;
+  }
+
+  .news-filter__search label {
+    font-weight: 700;
+  }
+
+  .news-filter__search input {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--color-deep-blue);
+    border-radius: 0.75rem;
+    background: var(--color-white);
+    font: inherit;
+  }
+
+  .news-filter__status {
+    margin: 0;
+    color: var(--color-deep-blue);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .post-grid--news .post-card--featured {
+    grid-column: 1 / -1;
+  }
+
+  /* The photo belongs to the large card only; when it becomes a normal card the photo steps aside. */
+  .post-grid--news .post-card:not(.post-card--featured) .post-card__image {
+    display: none;
+  }
+
+  .news-empty {
+    padding: 1.5rem;
+    border-radius: 1rem;
+    background: var(--color-tint);
+    font-size: var(--text-lg);
+  }
+
   .post-card__meta {
     margin: 0;
     color: var(--color-slate);

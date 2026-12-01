@@ -14,12 +14,12 @@ namespace App;
  *
  * @link https://developer.wordpress.org/reference/functions/get_categories/
  *
- * @return array<int, array{label: string, url: string, current: bool, count: int}>
+ * @return array<int, array{label: string, slug: string, url: string, current: bool, count: int}>
  */
 function category_chips(): array
 {
     $blog = (int) get_option('page_for_posts');
-    $chips = [['label' => __('All', 'sage'), 'url' => $blog ? (string) get_permalink($blog) : home_url('/'), 'current' => is_home(), 'count' => (int) wp_count_posts()->publish]];
+    $chips = [['label' => __('All', 'sage'), 'slug' => 'all', 'url' => $blog ? (string) get_permalink($blog) : home_url('/'), 'current' => is_home(), 'count' => (int) wp_count_posts()->publish]];
 
     $terms = get_categories([
         'hide_empty' => true,
@@ -30,7 +30,7 @@ function category_chips(): array
     ]);
 
     foreach ($terms as $term) {
-        $chips[] = ['label' => $term->name, 'url' => (string) get_category_link($term), 'current' => is_category($term->term_id), 'count' => (int) $term->count];
+        $chips[] = ['label' => $term->name, 'slug' => $term->slug, 'url' => (string) get_category_link($term), 'current' => is_category($term->term_id), 'count' => (int) $term->count];
     }
 
     return $chips;
@@ -76,7 +76,8 @@ function related_posts(int $postId, int $count = 3): array
             'url' => (string) get_permalink($id),
             'category' => $category ? $category->name : '',
             // Decoded here, and the ending is a plain character, because Blade escapes the text again.
-            'excerpt' => wp_trim_words(html_entity_decode(wp_strip_all_tags(get_the_excerpt($id)), ENT_QUOTES, 'UTF-8'), 28, '…'),
+            // Only the written excerpt is used, never a cut of the article body.
+            'excerpt' => has_excerpt($id) ? html_entity_decode(wp_strip_all_tags(get_the_excerpt($id)), ENT_QUOTES, 'UTF-8') : '',
         ];
     }, $ids);
 }
@@ -130,3 +131,28 @@ add_action('init', function (): void {
 
     add_rewrite_rule('^' . preg_quote($path, '/') . '/page/([0-9]{1,})/?$', 'index.php?pagename=' . $path . '&paged=$matches[1]', 'top');
 });
+
+/**
+ * The News index lists every article on one page, so the topic buttons can filter it without a page load.
+ * There are few enough articles that this stays light; the cap is a safety limit.
+ *
+ * @link https://developer.wordpress.org/reference/hooks/pre_get_posts/
+ */
+add_action('pre_get_posts', function (\WP_Query $query): void {
+    if (! is_admin() && $query->is_main_query() && $query->is_home()) {
+        $query->set('posts_per_page', 100);
+        $query->set('no_found_rows', true);
+    }
+});
+
+/**
+ * Topic slugs for an article, space separated, for the filter on the News index.
+ *
+ * @param  int|null  $postId  Post ID; the current post when null.
+ */
+function topic_slugs(?int $postId = null): string
+{
+    $slugs = array_map(fn ($term): string => $term->slug, get_the_category($postId) ?: []);
+
+    return implode(' ', $slugs);
+}

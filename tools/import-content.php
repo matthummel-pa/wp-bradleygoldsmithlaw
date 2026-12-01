@@ -25,7 +25,7 @@ require_once ABSPATH . 'wp-admin/includes/media.php';
 require_once ABSPATH . 'wp-admin/includes/image.php';
 
 $bgl_clean = in_array('clean', $args, true);
-$bgl_folders = array_values(array_diff($args, ['clean', 'widgets', 'home', 'contact', 'resources']));
+$bgl_folders = array_values(array_diff($args, ['clean', 'widgets', 'home', 'contact', 'resources', 'news']));
 $bgl_dir = rtrim($bgl_folders[0] ?? ABSPATH . 'bgl-import', '/\\');
 // The staging package ships the content as theme-content.json; an export made by tools/export-live.py is content.json.
 $bgl_file = is_readable($bgl_dir . '/theme-content.json') ? $bgl_dir . '/theme-content.json' : $bgl_dir . '/content.json';
@@ -326,6 +326,9 @@ foreach ([true, false] as $parents_first) {
 }
 
 /* ---------- Articles ---------- */
+$bgl_post_seo = json_decode((string) @file_get_contents(__DIR__ . '/post-seo.json'), true) ?: [];
+unset($bgl_post_seo['_note']);
+
 foreach ($bgl['posts'] as $post) {
     $id = bgl_upsert([
         'post_type' => 'post',
@@ -336,6 +339,17 @@ foreach ($bgl['posts'] as $post) {
         'post_content' => bgl_content($post['content']),
     ]);
     wp_set_post_categories($id, array_values(array_filter(array_map(fn (string $slug): int => $bgl_terms[$slug] ?? 0, $post['categories']))));
+
+    // Excerpt, search title, search description and tags, written for each article (tools/post-seo.json).
+    if ($seo = $bgl_post_seo[$post['slug']] ?? null) {
+        wp_update_post(['ID' => $id, 'post_excerpt' => $seo['excerpt']]);
+        update_post_meta($id, '_bgl_seo_title', $seo['title']);
+        update_post_meta($id, '_bgl_seo_description', $seo['description']);
+        // Rank Math reads these when it is active.
+        update_post_meta($id, 'rank_math_title', $seo['title']);
+        update_post_meta($id, 'rank_math_description', $seo['description']);
+        wp_set_post_tags($id, $seo['tags'], false);
+    }
 
     if ($thumb = bgl_media($post['featured'])) {
         set_post_thumbnail($id, $thumb);
@@ -671,7 +685,6 @@ $bgl_contact = $bgl_page(
     ['post_title' => 'Contact Bradley Goldsmith Law'],
     ! in_array('contact', $args, true)
 );
-$bgl_news = $bgl_page('news', '', ['post_title' => 'News', 'post_excerpt' => 'Plain-English articles for Pennsylvania parents on special education, discipline, and school rights.'], true);
 // Topic descriptions, written from what each topic's articles are about (their titles). They show on the Resources topic cards
 // and on each topic's own page. A description an editor has already written is never replaced.
 $bgl_topic_text = [
@@ -771,6 +784,39 @@ $bgl_resources = $bgl_page(
 if ($bgl_writing = bgl_media('santi-vedri-707620-unsplash.jpg', 'Two children writing at a school desk')) {
     set_post_thumbnail($bgl_resources, $bgl_writing);
 }
+
+// The News page: its blocks show under the article list. Plain words about what the articles are, where to start, and what they are not.
+$bgl_talk = bgl_block('bgl/panel', [], bgl_heading('Talk to us. The first consultation is free.') . bgl_paragraph('School matter? Call Wyomissing at <a href="tel:+16107505565">(610) 750-5565</a>. Estate planning? Call Lansdale at <a href="tel:+12672173810">(267) 217-3810</a>.') . bgl_button('Free consultation', '/contact/'));
+$bgl_news = $bgl_page(
+    'news',
+    $bgl_band(
+        'white',
+        bgl_heading('How to use these articles')
+        . bgl_paragraph('These articles explain special education and school law for Pennsylvania families in plain words. Each one covers a single question, such as how to prepare for an IEP meeting, what extended school year services are, or what to ask before you sign a settlement agreement.')
+        . bgl_list([
+            '<strong>Pick a topic</strong> above to see only the articles on it. The page does not reload.',
+            '<strong>Check the date.</strong> Each article shows when it was published. Laws and school practices change, so ask us whether an older article still applies to your child.',
+            '<strong>Use them to prepare.</strong> Read the article closest to your situation, write down your questions, and bring any school letters or plans to a consultation.',
+        ])
+    )
+    . $bgl_band('tint', bgl_heading('Start with your question') . bgl_paragraph('Not sure where to begin? These guides answer the questions families ask most.') . bgl_block('bgl/cards', [], $bgl_start_cards))
+    . $bgl_band('white', bgl_heading('Browse by topic') . bgl_paragraph('Every article is filed under a topic. Open a topic to read everything we have on it.') . bgl_block('bgl/topics'))
+    . $bgl_band(
+        'tint',
+        bgl_heading('Questions about these articles')
+        . bgl_faq('Is this legal advice?', 'No. These articles are general information for Pennsylvania families. Every child’s situation is different, so the right step for your family may not match what an article describes. A consultation with the firm is the way to get advice about your own case.')
+        . bgl_faq('Who writes the articles?', 'The firm publishes them. Each article carries its publication date so you can tell how current it is.')
+        . bgl_faq('What if my situation is not covered?', 'Call or send a message. The first consultation is free, and we will tell you plainly whether we can help.')
+        . bgl_faq('Where can I find the official rules?', 'The <a href="/resources/">Resources page</a> lists official federal and Pennsylvania sources, plus a plain-language glossary of common terms such as IEP, 504 plan and FAPE.')
+    )
+    . $bgl_talk,
+    ['post_title' => 'News', 'post_excerpt' => 'Plain-English articles for Pennsylvania parents on IEPs, Section 504, discipline, bullying and school rights. Filter by topic.'],
+    ! in_array('news', $args, true)
+);
+update_post_meta($bgl_news, 'rank_math_title', 'Special Education News and Guides for Pennsylvania Parents');
+update_post_meta($bgl_news, 'rank_math_description', 'Plain-English articles for Pennsylvania parents on IEPs, Section 504, school discipline, bullying and your child’s rights at school. Filter by topic.');
+update_post_meta($bgl_news, '_bgl_seo_title', 'Special Education News and Guides for Pennsylvania Parents');
+update_post_meta($bgl_news, '_bgl_seo_description', 'Plain-English articles for Pennsylvania parents on IEPs, Section 504, school discipline, bullying and your child’s rights at school. Filter by topic.');
 // The home page layout lives in tools/home-content.html. The testimonial there is a placeholder: the client's words come from the export.
 $bgl_home_file = __DIR__ . '/home-content.html';
 $bgl_home_content = is_readable($bgl_home_file) ? (string) file_get_contents($bgl_home_file) : '';

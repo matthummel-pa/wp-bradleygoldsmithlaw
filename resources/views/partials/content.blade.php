@@ -4,7 +4,7 @@
   $category = $categories[0] ?? null;
 @endphp
 
-<article @php(post_class('post-card' . (! empty($featured) ? ' post-card--featured' : '')))>
+<article @php(post_class('post-card' . (! empty($featured) ? ' post-card--featured' : ''))) data-topics="{{ \App\topic_slugs() }}">
   {{-- Only the featured card shows a photo, and only when the article has one. The title beside it names the article. --}}
   @if (! empty($featured) && has_post_thumbnail())
     <div class="post-card__image">{!! get_the_post_thumbnail(null, 'large', ['alt' => '', 'loading' => 'eager']) !!}</div>
@@ -16,7 +16,10 @@
   <h2 class="post-card__title">
     <a href="{!! esc_url(get_permalink()) !!}">{!! get_the_title() !!}</a>
   </h2>
-  <div class="post-card__excerpt">{!! wp_kses_post(get_the_excerpt()) !!}</div>
+  {{-- The written excerpt only; an article without one shows no summary rather than a cut of its body. --}}
+  @if (has_excerpt())
+    <div class="post-card__excerpt"><p>{{ wp_strip_all_tags(get_the_excerpt()) }}</p></div>
+  @endif
   <div class="post-card__foot">
     <p class="post-card__meta">
       <time datetime="{{ get_post_time('c', true) }}">{{ get_the_date() }}</time>

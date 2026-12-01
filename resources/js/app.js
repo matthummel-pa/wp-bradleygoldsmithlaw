@@ -5,6 +5,7 @@ import { initNavToggle, initSubmenus } from './nav.js';
 import { initTracking } from './track.js';
 import { initGoogleReviews } from './google-reviews.js';
 import { initMaps } from './maps.js';
+import { initNewsFilter } from './news-filter.js';
 
 const init = () => {
   initHeroPause();
@@ -15,6 +16,7 @@ const init = () => {
   initTracking();
   initGoogleReviews();
   initMaps();
+  initNewsFilter();
 };
 
 if (document.readyState === 'loading') {
