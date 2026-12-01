@@ -14,3 +14,6 @@ Thumbs.db
 
 # Exported client content never belongs in this public repo
 bgl-import/
+
+# Staging package archive (holds the client's copy and photos)
+/dist/

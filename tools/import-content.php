@@ -5,7 +5,8 @@
  *
  * 1. python3 tools/export-live.py <site-root>/bgl-import
  * 2. wp eval-file wp-content/themes/wp-bradleygoldsmithlaw/tools/import-content.php [clean] [folder]
- *    (Studio: `studio wp eval-file ...`). The folder defaults to <site-root>/bgl-import.
+ *    (Studio: `studio wp eval-file ...`). The folder defaults to <site-root>/bgl-import and holds theme-content.json
+ *    (or content.json from the export script) and a media folder. package/install.sh does all of this on a staging site.
  *
  * Safe to run again: posts, pages and media are matched by slug or file name and updated in place.
  * Pass "clean" to also move WordPress sample content and old placeholders to the trash.
@@ -26,16 +27,17 @@ require_once ABSPATH . 'wp-admin/includes/image.php';
 $bgl_clean = in_array('clean', $args, true);
 $bgl_folders = array_values(array_diff($args, ['clean', 'widgets', 'home', 'contact', 'resources']));
 $bgl_dir = rtrim($bgl_folders[0] ?? ABSPATH . 'bgl-import', '/\\');
-$bgl_file = $bgl_dir . '/content.json';
+// The staging package ships the content as theme-content.json; an export made by tools/export-live.py is content.json.
+$bgl_file = is_readable($bgl_dir . '/theme-content.json') ? $bgl_dir . '/theme-content.json' : $bgl_dir . '/content.json';
 
 if (! is_readable($bgl_file)) {
-    WP_CLI::error("Cannot read {$bgl_file}. Run tools/export-live.py first.");
+    WP_CLI::error("Cannot read {$bgl_file}. Put theme-content.json (and a media folder) in {$bgl_dir}, or run tools/export-live.py first.");
 }
 
 $bgl = json_decode((string) file_get_contents($bgl_file), true);
 
 if (! is_array($bgl) || empty($bgl['pages'])) {
-    WP_CLI::error('content.json is empty or not valid JSON.');
+    WP_CLI::error(basename($bgl_file) . ' is empty or not valid JSON.');
 }
 
 // WP-CLI runs this file inside a function, so share what the helpers need.
