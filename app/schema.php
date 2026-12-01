@@ -132,8 +132,64 @@ function schema_graph(): array
         ]);
     }
 
+    if (is_singular(['page', 'post']) && ($faq = faq_entities((string) get_post_field('post_content', get_queried_object_id())))) {
+        $graph[] = ['@type' => 'FAQPage', 'mainEntity' => $faq];
+    }
+
     return $graph;
 }
+
+/**
+ * Questions and answers from the Details blocks on a page, as FAQPage entities.
+ * Only text the visitor can read on the page is used, so the markup always matches the page.
+ *
+ * @link https://developers.google.com/search/docs/appearance/structured-data/faqpage
+ *
+ * @param  string  $content  Post content.
+ * @return array<int, array<string, mixed>>
+ */
+function faq_entities(string $content): array
+{
+    $entities = [];
+    $walk = function (array $blocks) use (&$walk, &$entities): void {
+        foreach ($blocks as $block) {
+            if (($block['blockName'] ?? '') === 'core/details' && preg_match('#<summary[^>]*>(.*?)</summary>#s', (string) $block['innerHTML'], $question)) {
+                $answer = trim(wp_strip_all_tags(implode(' ', array_map('render_block', $block['innerBlocks']))));
+                $title = trim(wp_strip_all_tags($question[1]));
+
+                if ($title !== '' && $answer !== '') {
+                    $entities[] = [
+                        '@type' => 'Question',
+                        'name' => $title,
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $answer],
+                    ];
+                }
+            }
+
+            $walk($block['innerBlocks'] ?? []);
+        }
+    };
+
+    $walk(parse_blocks($content));
+
+    return $entities;
+}
+
+/**
+ * With Rank Math active the theme prints no schema of its own, so hand it the FAQ entity.
+ *
+ * @link https://rankmath.com/kb/filters-hooks-api-developer/
+ *
+ * @param  array<string, mixed>  $data  Rank Math's entities for this page.
+ * @return array<string, mixed>
+ */
+add_filter('rank_math/json_ld', function (array $data): array {
+    if (is_singular(['page', 'post']) && ($faq = faq_entities((string) get_post_field('post_content', get_queried_object_id())))) {
+        $data['bglFaq'] = ['@type' => 'FAQPage', 'mainEntity' => $faq];
+    }
+
+    return $data;
+}, 99);
 
 /**
  * Print the tags, unless an SEO plugin is doing it.

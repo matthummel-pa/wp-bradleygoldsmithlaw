@@ -752,7 +752,8 @@
     box-shadow: 0 0.375rem 1.5rem rgb(14 53 87 / 0.1);
   }
 
-  .sidebar .widget:has(> .bgl-panel) {
+  /* Blocks that draw their own card should not sit inside the widget's card. */
+  .sidebar .widget:has(> :is(.bgl-panel, .bgl-attorney-list)) {
     padding: 0;
     box-shadow: none;
   }

@@ -122,6 +122,18 @@ const blocks = {
     }),
     save: saveNothing,
   },
+  'bgl/key-points': {
+    edit: containerEdit({
+      className: 'bgl-keypoints',
+      tagName: 'aside',
+      template: [
+        ['core/heading', { level: 2, content: __('Key points', 'sage') }],
+        ['core/list'],
+      ],
+      allowedBlocks: ['core/heading', 'core/list', 'core/paragraph'],
+    }),
+    save: saveInner,
+  },
   'bgl/panel': {
     edit: containerEdit({
       className: 'bgl-panel',
