@@ -392,6 +392,43 @@
     object-fit: cover;
   }
 
+  /* A photo or a drawing beside the page title on wide screens. Both are decoration. */
+  .page-band__photo {
+    flex: 0 1 26rem;
+    aspect-ratio: 4 / 3;
+    margin-inline: auto;
+    width: 100%;
+    max-width: 26rem;
+  }
+
+  .page-band__photo img {
+    width: 100%;
+    height: 100%;
+    border: 6px solid var(--color-white);
+    border-radius: 1.5rem;
+    object-fit: cover;
+  }
+
+  .page-band__art {
+    flex: 0 1 22rem;
+    margin-inline: auto;
+    width: 100%;
+    max-width: 22rem;
+  }
+
+  .page-band__art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* On a phone the drawing would only push the title down. */
+  @media (width < 40rem) {
+    .page-band__art {
+      display: none;
+    }
+  }
+
   /* ---------- Breadcrumbs ---------- */
   .crumbs ol {
     display: flex;
