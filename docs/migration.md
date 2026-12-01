@@ -87,3 +87,7 @@ The repo also has the Hostinger deploy workflow (`.github/workflows/deploy.yml`,
 - Whether to keep the COVID-19 page.
 - A different photo for Juvenile Justice. The live one (hands through cell bars) was left off on purpose.
 - Newer articles. The latest post is from April 2020.
+
+## After a deploy
+
+- Run `wp rewrite flush` once. The News index pagination rule (`/news/page/2/`) is added at runtime and only takes effect after the rewrite rules are rebuilt. Without it, `/news/page/2/` and later pages return 404 because the category base is also `news`.

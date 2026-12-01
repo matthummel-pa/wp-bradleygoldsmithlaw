@@ -71,6 +71,13 @@ function directions_url(string $address): string
  */
 function meta_description(): string
 {
+    if (is_home() && ! is_front_page()) {
+        // The News index: the intro line typed on the News page.
+        $blog = (int) get_option('page_for_posts');
+
+        return $blog ? wp_strip_all_tags((string) get_post_field('post_excerpt', $blog)) : '';
+    }
+
     if (! is_singular()) {
         return is_front_page() ? (string) get_bloginfo('description') : wp_strip_all_tags(term_description());
     }

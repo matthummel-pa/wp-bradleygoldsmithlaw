@@ -101,3 +101,22 @@ add_filter('bgl_block_data_topics', function (array $data, array $attributes): a
 
     return $data;
 }, 10, 2);
+
+/**
+ * Page 2, 3 and so on of the News index.
+ *
+ * The category base is also "news", so core's category rule (news/anything) catches /news/page/2/ first and it
+ * returns a 404. This rule goes ahead of it. Flush permalinks after a deploy (wp rewrite flush) so it takes effect.
+ *
+ * @link https://developer.wordpress.org/reference/functions/add_rewrite_rule/
+ */
+add_action('init', function (): void {
+    $blog = (int) get_option('page_for_posts');
+    $path = $blog ? get_page_uri($blog) : '';
+
+    if ($path === '') {
+        return;
+    }
+
+    add_rewrite_rule('^' . preg_quote($path, '/') . '/page/([0-9]{1,})/?$', 'index.php?pagename=' . $path . '&paged=$matches[1]', 'top');
+});
