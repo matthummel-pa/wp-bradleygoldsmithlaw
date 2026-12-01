@@ -1,5 +1,10 @@
 {{-- Attorney bio. Name, summary and body come from the attorney; practice, office and phone from its details panel. --}}
-@php($details = \App\attorney_details(get_the_ID()))
+@php
+  $details = \App\attorney_details(get_the_ID());
+  // The attorney's office, with its street address, from the Office blocks on the consultation page.
+  $officeDetails = collect(\App\offices())->firstWhere('name', $details['office']) ?: [];
+  $officeMap = \App\directions_url((string) ($officeDetails['address'] ?? ''));
+@endphp
 
 <article @php(post_class('attorney-bio'))>
   <header class="page-band page-band--bio">
@@ -46,12 +51,21 @@
           @if ($details['office'])
             <dt>{{ __('Office', 'sage') }}</dt>
             <dd>{{ $details['office'] }}</dd>
+            @if (! empty($officeDetails['address']))
+              <dd class="attorney-facts__address"><address>{!! wp_kses_post($officeDetails['address']) !!}</address></dd>
+            @endif
           @endif
           @if ($details['tel'])
             <dt>{{ __('Phone', 'sage') }}</dt>
             <dd><a href="{!! esc_url($details['tel']) !!}">{{ $details['phone'] }}</a></dd>
           @endif
         </dl>
+        @if ($officeMap !== '')
+          <a class="attorney-facts__directions" href="{!! esc_url($officeMap) !!}" target="_blank" rel="noopener">
+            {{ __('Get directions', 'sage') }}<span class="sr-only"> {{ __('(opens Google Maps in a new tab)', 'sage') }}</span>
+            {!! \App\icon('arrow') !!}
+          </a>
+        @endif
       </div>
       @include('sections.sidebar')
     </aside>

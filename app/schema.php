@@ -41,6 +41,20 @@ function offices(): array
 }
 
 /**
+ * A Google Maps link that opens directions or the map for an address typed in the editor.
+ *
+ * @link https://developers.google.com/maps/documentation/urls/get-started#search-action
+ *
+ * @param  string  $address  Address as typed, possibly with <br> line breaks.
+ */
+function directions_url(string $address): string
+{
+    $text = trim(wp_strip_all_tags((string) preg_replace('/<br\s*\/?>/i', ', ', $address)));
+
+    return $text === '' ? '' : 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($text);
+}
+
+/**
  * One sentence for search results: the excerpt, else the start of the content.
  */
 function meta_description(): string

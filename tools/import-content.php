@@ -12,6 +12,7 @@
  * Pass "widgets" to rebuild the header, sidebar and footer widgets from scratch (this replaces edits made on the Widgets screen).
  * Home and Contact are only created when missing, so edits made in the editor are kept.
  * Pass "home" to rebuild the home page from tools/home-content.html (this replaces edits made in the editor).
+ * Pass "contact" to rebuild the Contact page layout the same way.
  */
 
 if (! defined('WP_CLI') || ! WP_CLI) {
@@ -23,7 +24,7 @@ require_once ABSPATH . 'wp-admin/includes/media.php';
 require_once ABSPATH . 'wp-admin/includes/image.php';
 
 $bgl_clean = in_array('clean', $args, true);
-$bgl_folders = array_values(array_diff($args, ['clean', 'widgets', 'home']));
+$bgl_folders = array_values(array_diff($args, ['clean', 'widgets', 'home', 'contact']));
 $bgl_dir = rtrim($bgl_folders[0] ?? ABSPATH . 'bgl-import', '/\\');
 $bgl_file = $bgl_dir . '/content.json';
 
@@ -70,10 +71,11 @@ function bgl_button(string $text, string $url): string
 }
 
 /** A bulleted list block from HTML strings. */
-function bgl_list(array $items): string
+function bgl_list(array $items, bool $ordered = false): string
 {
-    $out = '<!-- wp:list -->
-<ul class="wp-block-list">';
+    $tag = $ordered ? 'ol' : 'ul';
+    $out = ($ordered ? '<!-- wp:list {"ordered":true} -->' : '<!-- wp:list -->') . "
+<{$tag} class=\"wp-block-list\">";
 
     foreach ($items as $item) {
         $out .= "<!-- wp:list-item -->
@@ -81,9 +83,9 @@ function bgl_list(array $items): string
 <!-- /wp:list-item -->";
     }
 
-    return $out . '</ul>
+    return $out . "</{$tag}>
 <!-- /wp:list -->
-';
+";
 }
 
 /** One question and answer as a Details block. The page's FAQ schema is built from these. */
@@ -492,7 +494,24 @@ $bgl_page('covid-19', bgl_content($bgl_pages['covid-19']['content']), ['post_par
 $bgl_page('privacy-policy', bgl_content($bgl_pages['privacy-policy']['content']));
 
 // Contact, blog and home: made only when missing.
-$bgl_contact = $bgl_page('contact', bgl_heading('Ask for a free consultation') . bgl_block('bgl/contact-form') . $bgl_offices_block, [], true);
+// Contact: the form beside the offices and what happens next. Core columns stack on small screens.
+$bgl_next = bgl_block('bgl/key-points', [], bgl_heading('What happens next') . bgl_list(['We read your note.', 'We contact you to set up a time.', 'We meet in person or by phone.'], true));
+$bgl_column = fn (string $content, int $width): string => '<!-- wp:column {"width":"' . $width . '%"} -->
+<div class="wp-block-column" style="flex-basis:' . $width . '%">' . $content . '</div>
+<!-- /wp:column -->
+';
+$bgl_contact = $bgl_page(
+    'contact',
+    '<!-- wp:columns -->
+<div class="wp-block-columns">'
+    . $bgl_column(bgl_heading('Ask for a free consultation') . bgl_block('bgl/contact-form'), 58)
+    . $bgl_column($bgl_offices_block . $bgl_next, 42)
+    . '</div>
+<!-- /wp:columns -->
+',
+    [],
+    ! in_array('contact', $args, true)
+);
 $bgl_news = $bgl_page('news', '', ['post_title' => 'News', 'post_excerpt' => 'Plain-English articles for Pennsylvania parents on special education, discipline, and school rights.'], true);
 // Resources hub: guides, a glossary and official links. The intro is a placeholder until the firm approves the copy.
 $bgl_resources = $bgl_page(
@@ -604,7 +623,16 @@ if (! get_option('bgl_import_widgets') || in_array('widgets', $args, true)) {
         $block_widget(bgl_paragraph('Special Education <a href="tel:+16107505565">(610) 750-5565</a>')),
         $block_widget(bgl_paragraph('Estate Planning <a href="tel:+12672173810">(267) 217-3810</a>')),
     ];
-    $areas['header-navigation'] = ! empty($areas['header-navigation']) ? $areas['header-navigation'] : [$menu_widget('', $bgl_main)];
+    // Keep the header menu the editor chose, unless it points at a menu that no longer exists.
+    $nav_alive = false;
+
+    foreach ((array) ($areas['header-navigation'] ?? []) as $widget) {
+        if (! preg_match('/^nav_menu-(\d+)$/', (string) $widget, $found) || wp_get_nav_menu_object((int) ($menus[(int) $found[1]]['nav_menu'] ?? 0))) {
+            $nav_alive = true;
+        }
+    }
+
+    $areas['header-navigation'] = $nav_alive ? $areas['header-navigation'] : [$menu_widget('', $bgl_main)];
     $areas['header-cta'] = [$block_widget(bgl_button('Free consultation', '/contact/'))];
     $areas['sidebar-primary'] = [$block_widget(bgl_block('bgl/toc')), $block_widget(bgl_block('bgl/attorney-list')), $block_widget($talk)];
     // Footer "About Us": the same words as the current site's footer.

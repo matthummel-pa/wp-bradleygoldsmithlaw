@@ -274,6 +274,12 @@
     width: auto;
   }
 
+  /* The Contact page sets the form beside the offices. Core stacks the columns on small screens. */
+  .entry-content > .wp-block-columns {
+    gap: 2.5rem;
+    max-width: 75rem;
+  }
+
   .entry-content > .alignwide,
   .entry-content > :is(.bgl-cards, .bgl-attorneys, .bgl-posts, .bgl-panel, .bgl-offices, .bgl-steps, .bgl-facts) {
     max-width: 75rem;
@@ -941,6 +947,25 @@
     }
   }
 
+  /* Between a tablet and a full desktop the one-row header is tight: smaller name and logo, closer menu items. */
+  @media (width >= 64rem) and (width < 80rem) {
+    .site-brand {
+      font-size: 1.25rem;
+    }
+
+    .site-brand__logo {
+      width: 3.5rem;
+    }
+
+    .site-header__main {
+      column-gap: 1.25rem;
+    }
+
+    .site-header__nav .menu {
+      column-gap: 1.125rem;
+    }
+  }
+
   /* A widget with nothing to show (for example "On this page" on a page with no headings) takes no space. */
   .sidebar .widget:not(:has(*)) {
     display: none;
@@ -1074,6 +1099,22 @@
   .attorney-facts dd {
     margin: 0;
     color: var(--color-navy);
+    font-weight: 700;
+  }
+
+  .attorney-facts .attorney-facts__address {
+    font-weight: 400;
+  }
+
+  .attorney-facts address {
+    font-style: normal;
+  }
+
+  .attorney-facts__directions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-start: 1rem;
     font-weight: 700;
   }
 

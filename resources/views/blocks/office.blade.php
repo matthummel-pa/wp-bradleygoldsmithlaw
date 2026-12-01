@@ -31,4 +31,10 @@
       @endif
     </dl>
   @endif
+  @if (! empty($attributes['address']) && \App\directions_url((string) $attributes['address']) !== '')
+    <a class="bgl-office__directions" href="{!! esc_url(\App\directions_url((string) $attributes['address'])) !!}" target="_blank" rel="noopener">
+      {{ __('Get directions', 'sage') }}<span class="sr-only"> {{ sprintf(__('to the %s office (opens Google Maps in a new tab)', 'sage'), wp_strip_all_tags((string) ($attributes['name'] ?? ''))) }}</span>
+      {!! \App\icon('arrow') !!}
+    </a>
+  @endif
 </section>
