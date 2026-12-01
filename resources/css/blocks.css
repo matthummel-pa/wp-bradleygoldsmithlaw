@@ -988,6 +988,28 @@
     font-size: 1rem;
   }
 
+  /* A popup opened from a navy section would inherit that section's white headings, so it sets its own. */
+  .bgl-dialog .bgl-dialog__title {
+    color: var(--color-deep-blue);
+  }
+
+  /* Review popup: the full words in the same serif as the excerpt, with room to read. */
+  .bgl-dialog--review {
+    width: min(42rem, calc(100% - 2.5rem));
+  }
+
+  .bgl-dialog__quote {
+    margin: 0;
+    color: var(--color-deep-blue);
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    line-height: 1.55;
+  }
+
+  .bgl-dialog__quote p {
+    margin: 0;
+  }
+
   /* ---------- Latest articles ---------- */
   .bgl-posts {
     display: grid;
