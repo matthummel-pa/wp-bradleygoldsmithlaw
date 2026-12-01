@@ -31,6 +31,22 @@
       @endif
     </dl>
   @endif
+  {{-- The consultation page shows a map for each office when a Google key is saved. It loads only when the visitor asks, because it sends their request to Google. --}}
+  @php($mapQuery = trim(wp_strip_all_tags((string) preg_replace('/<br\s*\/?>/i', ', ', (string) ($attributes['address'] ?? '')))))
+  @if ($mapQuery !== '' && \App\settings()['google_places_key'] !== '' && is_page() && get_queried_object_id() === (int) \App\settings()['consult_page'])
+    <div
+      class="bgl-map"
+      data-map-embed="{{ esc_url_raw('https://www.google.com/maps/embed/v1/place?key=' . rawurlencode(\App\settings()['google_places_key']) . '&q=' . rawurlencode($mapQuery)) }}"
+      data-map-title="{{ sprintf(__('Map of the %s office', 'sage'), wp_strip_all_tags((string) ($attributes['name'] ?? ''))) }}"
+      data-office="{{ wp_strip_all_tags((string) ($attributes['name'] ?? '')) }}"
+    >
+      <button type="button" class="bgl-map__button">
+        {!! \App\icon('pin') !!}
+        <span class="bgl-map__label">{{ __('Show map', 'sage') }}<span class="sr-only"> {{ sprintf(__('of the %s office', 'sage'), wp_strip_all_tags((string) ($attributes['name'] ?? ''))) }}</span></span>
+        <span class="bgl-map__note">{{ __('Loads Google Maps. Google may set cookies.', 'sage') }}</span>
+      </button>
+    </div>
+  @endif
   @if (! empty($attributes['address']) && \App\directions_url((string) $attributes['address']) !== '')
     <a class="bgl-office__directions" href="{!! esc_url(\App\directions_url((string) $attributes['address'])) !!}" target="_blank" rel="noopener">
       {{ __('Get directions', 'sage') }}<span class="sr-only"> {{ sprintf(__('to the %s office (opens Google Maps in a new tab)', 'sage'), wp_strip_all_tags((string) ($attributes['name'] ?? ''))) }}</span>

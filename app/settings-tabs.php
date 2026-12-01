@@ -455,7 +455,7 @@ function render_tab_integrations(): void
             <th scope="row"><label for="bgl-places-key"><?php esc_html_e('Google API key', 'sage'); ?></label></th>
             <td>
                 <input type="text" class="regular-text" id="bgl-places-key" name="bgl_settings[google_places_key]" value="<?php echo esc_attr($settings['google_places_key']); ?>" placeholder="AIza…" autocomplete="off" spellcheck="false">
-                <p class="description"><?php esc_html_e('A browser key with "Places API (New)" switched on. Because visitors’ browsers use it, it can be seen in the page. In Google Cloud, restrict it to this website’s address and to the Places API only. Each time the block loads, Google may bill a small amount.', 'sage'); ?></p>
+                <p class="description"><?php esc_html_e('A browser key with "Places API (New)" (for reviews) and "Maps Embed API" (for the Contact page maps) switched on. Because visitors’ browsers use it, it can be seen in the page. In Google Cloud, restrict it to this website’s address and to those two APIs only. The map button shows only when a key is saved. Maps Embed is free; each time the reviews block loads, Google may bill a small amount.', 'sage'); ?></p>
             </td>
         </tr>
     </table>

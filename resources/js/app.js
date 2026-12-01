@@ -4,6 +4,7 @@ import { initHeroPause } from './hero.js';
 import { initNavToggle, initSubmenus } from './nav.js';
 import { initTracking } from './track.js';
 import { initGoogleReviews } from './google-reviews.js';
+import { initMaps } from './maps.js';
 
 const init = () => {
   initHeroPause();
@@ -13,6 +14,7 @@ const init = () => {
   initSubmenus();
   initTracking();
   initGoogleReviews();
+  initMaps();
 };
 
 if (document.readyState === 'loading') {
