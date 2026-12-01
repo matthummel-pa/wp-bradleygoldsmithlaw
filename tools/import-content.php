@@ -295,13 +295,34 @@ foreach ($bgl['attorneys'] as $attorney) {
 }
 
 /* ---------- Pages ---------- */
+// Practice pages get keyword-forward slugs. Key = slug on the live site, value = new slug.
+// The list lives in app/redirects.php, which also sends the old addresses to the new ones.
+const BGL_SLUGS = \App\PRACTICE_SLUGS;
+
+/** Address of a practice page after the slug change, for links built from the live site's paths. */
+function bgl_new_url(string $url): string
+{
+    $slug = basename(untrailingslashit($url));
+
+    return isset(BGL_SLUGS[$slug]) ? trailingslashit(dirname(untrailingslashit($url))) . BGL_SLUGS[$slug] . '/' : $url;
+}
+
+// Pages made by an earlier run still carry the old slug: rename them so the upsert below finds them.
+foreach (BGL_SLUGS as $old => $new) {
+    $page = get_page_by_path("practice-areas/{$old}");
+
+    if ($page && ! get_page_by_path("practice-areas/{$new}")) {
+        wp_update_post(['ID' => $page->ID, 'post_name' => $new]);
+    }
+}
+
 $bgl_pages = array_column($bgl['pages'], null, 'slug');
 $bgl_ids = [];
 $bgl_page = function (string $slug, string $content, array $extra = [], bool $keep = false) use (&$bgl_pages, &$bgl_ids, &$bgl_count): int {
     $id = bgl_upsert($extra + [
         'post_type' => 'page',
         'post_status' => 'publish',
-        'post_name' => $slug,
+        'post_name' => BGL_SLUGS[$slug] ?? $slug,
         'post_title' => $bgl_pages[$slug]['title'] ?? ucfirst($slug),
         'post_content' => $content,
     ], $keep);
@@ -331,7 +352,7 @@ foreach ($bgl_cards as $card) {
         'title' => $card['title'],
         'text' => strtr($card['text'], BGL_FIXES),
         'linkText' => 'Learn more',
-        'url' => $card['url'],
+        'url' => bgl_new_url($card['url']),
         'icon' => $bgl_icons[basename(untrailingslashit($card['url']))] ?? 'check',
     ]);
 }
@@ -400,7 +421,9 @@ $bgl_offices_block = bgl_block(
     . bgl_block('bgl/office', ['name' => 'Lansdale', 'practice' => 'Estate planning', 'address' => '1690 Sumneytown Pike, Suite 250<br>Lansdale, PA', 'phone' => '(267) 217-3810'])
 );
 $bgl_contact = $bgl_page('contact', bgl_heading('Ask for a free consultation') . bgl_block('bgl/contact-form') . $bgl_offices_block, [], true);
-$bgl_news = $bgl_page('news', '', [], true);
+$bgl_news = $bgl_page('news', '', ['post_title' => 'News'], true);
+// Resources hub: guides, a glossary and official links. The intro is a placeholder until the firm approves the copy.
+$bgl_resources = $bgl_page('resources', bgl_paragraph('Plain-language guides for Pennsylvania families. [Intro to confirm with the firm]') . bgl_heading('Newest articles') . bgl_block('bgl/latest-posts', ['count' => 6]), ['post_title' => 'Resources for Pennsylvania families', 'post_excerpt' => 'Guides, checklists and official links for families navigating special education and school law in Pennsylvania.'], true);
 $bgl_home = $bgl_page('home', bgl_block('bgl/hero', [], bgl_block('bgl/doors', [], '')) . bgl_block('bgl/section', ['align' => 'full'], bgl_heading('Practice Areas') . bgl_block('bgl/cards', [], $bgl_card_blocks)), [], true);
 
 update_option('show_on_front', 'page');
@@ -462,9 +485,9 @@ $bgl_menu = function (string $name, array $items): int {
     return (int) $menu_id;
 };
 
-$bgl_main = $bgl_menu('Main menu', [$bgl_practice, ['Attorneys', '/attorneys/'], $bgl_about, ['Resources', '/news/'], $bgl_contact]);
+$bgl_main = $bgl_menu('Main menu', [$bgl_practice, ['Attorneys', '/attorneys/'], $bgl_about, $bgl_resources, $bgl_news, $bgl_contact]);
 $bgl_areas = $bgl_menu('Practice areas', array_values(array_filter(array_map(fn (array $card): int => $bgl_ids[basename(untrailingslashit($card['url']))] ?? 0, $bgl_cards))));
-$bgl_firm = $bgl_menu('The firm', [$bgl_about, ['Attorneys', '/attorneys/'], ['Resources', '/news/'], $bgl_contact, $bgl_ids['privacy-policy']]);
+$bgl_firm = $bgl_menu('The firm', [$bgl_about, ['Attorneys', '/attorneys/'], $bgl_resources, $bgl_news, $bgl_contact, $bgl_ids['privacy-policy']]);
 
 /* ---------- Widgets (header, sidebar, footer). Done once; after that the Widgets screen owns them. ---------- */
 if (! get_option('bgl_import_widgets') || in_array('widgets', $args, true)) {

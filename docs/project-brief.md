@@ -84,12 +84,23 @@ Page Builder Framework theme + WPBF Premium, Elementor + Elementor Pro, WPForms,
 
 Keep (no change):
 - / · /about/ · /contact/ · /privacy-policy/
-- /practice-areas/ and children: special-education, bullying, discipline, truancy, advocacy, juvenile-justice (published 2018, missing from nav)
+- /practice-areas/ (children are renamed below)
+- /news/ (the blog index; page title is now "News")
 - /attorneys/jennifer-bradley/ · /attorneys/heidi-goldsmith/ · /attorneys/alissa-gorman/
 - /news/resources/ (category archive) and /news/resources/{category}/
 - 23 posts at /resources/{category}/{post-slug}/ (permalink structure `/resources/%category%/%postname%/`, category base `news`)
 
+Renamed (Matt's decision, 2026-11-30: keyword-forward slugs; 301 map in `app/redirects.php`):
+- /practice-areas/special-education/ → /practice-areas/special-education-attorney/
+- /practice-areas/discipline/ → /practice-areas/school-discipline-attorney/
+- /practice-areas/bullying/ → /practice-areas/school-bullying-attorney/
+- /practice-areas/truancy/ → /practice-areas/truancy-attorney/
+- /practice-areas/juvenile-justice/ → /practice-areas/juvenile-justice-attorney/
+- /practice-areas/advocacy/ → /practice-areas/iep-504-meeting-advocacy/
+- The live site must get these 301s on cutover, and the sitemap and Search Console need the new URLs.
+
 New:
+- /resources/ (Resources hub; the post permalinks already sit under /resources/{category}/)
 - /practice-areas/estate-planning/ (no estate planning page exists today)
 - /attorneys/ index, if it does not already resolve — **CONFIRM**
 
