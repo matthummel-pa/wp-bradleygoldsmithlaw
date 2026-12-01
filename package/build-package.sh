@@ -8,6 +8,9 @@
 #   --export DIR   Folder made by tools/export-live.py (content.json and media/). Default: ~/Studio/wp-bradleygoldsmithlaw/bgl-import
 #   --no-content   Build only the theme zip. Leaves package/content as it is.
 #   --no-archive   Do not make the single dist/ archive at the end.
+#   --php-dir DIR  Folder holding a php.ini with the openssl and mbstring extensions, for machines (often Windows) whose
+#                  default PHP lacks them and so cannot run Composer. Used only if Composer fails without it.
+#                  Default: ~/.cache/playbook-php
 #
 # The theme is built from the last COMMIT (git archive), in a temporary folder, with production-only Composer
 # packages and a fresh npm build, so it matches what the deploy workflow would ship. Commit first.
@@ -26,6 +29,7 @@ pkg="$repo/package"
 export_dir="$HOME/Studio/wp-bradleygoldsmithlaw/bgl-import"
 with_content=1
 with_archive=1
+php_dir="$HOME/.cache/playbook-php"
 
 say()  { printf '\n==> %s\n' "$*"; }
 note() { printf '    %s\n' "$*"; }
@@ -36,6 +40,7 @@ while [ $# -gt 0 ]; do
     --export) export_dir="${2:?--export needs a folder}"; shift 2 ;;
     --no-content) with_content=0; shift ;;
     --no-archive) with_archive=0; shift ;;
+    --php-dir) php_dir="${2:?--php-dir needs a folder}"; shift 2 ;;
     -h|--help) sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) fail "Unknown option: $1 (try --help)" ;;
   esac
@@ -78,9 +83,20 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 git archive HEAD | tar -x -C "$work"
 
+# Composer on some machines exits 0 even when it fails, so the result is checked by looking for the files, not the exit code.
+composer_install() {
+  composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress >/dev/null 2>&1 || true
+}
+
 (
   cd "$work"
-  composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --quiet
+  composer_install
+  if [ ! -f vendor/autoload.php ] && [ -f "$php_dir/php.ini" ]; then
+    note "Composer could not run with the default PHP; retrying with $php_dir/php.ini"
+    PHPRC="$php_dir" composer_install
+  fi
+  [ -f vendor/autoload.php ] || { echo "ERROR: Composer did not install the theme's PHP packages (vendor/autoload.php is missing). Check that PHP has the openssl extension, or use --php-dir." >&2; exit 1; }
+  [ -d vendor/roots/acorn ] || { echo "ERROR: roots/acorn is missing from vendor." >&2; exit 1; }
   npm ci --silent
   npm run build --silent
 )
