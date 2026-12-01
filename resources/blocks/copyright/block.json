@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/copyright",
+  "title": "Copyright line",
+  "category": "bgl",
+  "icon": "editor-code",
+  "description": "The \u00a9 line with the current year and the site name. The year updates itself.",
+  "textdomain": "sage",
+  "supports": {
+    "html": false
+  }
+}

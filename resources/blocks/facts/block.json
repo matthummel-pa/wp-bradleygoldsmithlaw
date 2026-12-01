@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/facts",
+  "title": "Facts strip",
+  "category": "bgl",
+  "icon": "editor-ul",
+  "description": "A row of short facts a visitor can read at a glance.",
+  "textdomain": "sage",
+  "supports": {
+    "html": false
+  }
+}

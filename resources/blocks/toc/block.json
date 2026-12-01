@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/toc",
+  "title": "On this page",
+  "category": "bgl",
+  "icon": "list-view",
+  "description": "Links to each main heading on the current page or article, built automatically.",
+  "textdomain": "sage",
+  "supports": {
+    "html": false
+  }
+}

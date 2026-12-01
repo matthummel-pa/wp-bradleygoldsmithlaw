@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/office",
+  "title": "Office card",
+  "category": "bgl",
+  "icon": "building",
+  "description": "One office: name, practice, address, phone, fax and hours.",
+  "textdomain": "sage",
+  "parent": [
+    "bgl/offices"
+  ],
+  "attributes": {
+    "name": {
+      "type": "string",
+      "default": ""
+    },
+    "practice": {
+      "type": "string",
+      "default": ""
+    },
+    "address": {
+      "type": "string",
+      "default": ""
+    },
+    "phone": {
+      "type": "string",
+      "default": ""
+    },
+    "fax": {
+      "type": "string",
+      "default": ""
+    },
+    "hours": {
+      "type": "string",
+      "default": ""
+    },
+    "mapEmbed": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "reusable": false
+  }
+}

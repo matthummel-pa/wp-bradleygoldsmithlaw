@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/contact-form",
+  "title": "Consultation form",
+  "category": "bgl",
+  "icon": "email",
+  "description": "The short free-consultation form: name, phone or email, what they need help with, and a brief message.",
+  "textdomain": "sage",
+  "attributes": {
+    "submitLabel": { "type": "string", "default": "" },
+    "note": { "type": "string", "default": "" }
+  },
+  "supports": { "html": false, "multiple": false }
+}

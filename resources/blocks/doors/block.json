@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/doors",
+  "title": "Pathway doors",
+  "category": "bgl",
+  "icon": "columns",
+  "description": "A row of large pathway links, one per practice pillar.",
+  "textdomain": "sage",
+  "parent": ["bgl/hero"],
+  "supports": { "html": false, "reusable": false }
+}

@@ -1,0 +1,43 @@
+@import "tailwindcss" theme(static);
+@import "./tokens.css";
+@import "./blocks.css";
+@import "./site.css";
+@source "../../app/**/*.php";
+@source "../**/*.blade.php";
+@source "../**/*.js";
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-base leading-relaxed text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading leading-tight font-semibold text-deep-blue;
+    font-weight: var(--display-weight, 600); /* heading weight chosen on the Fonts tab, if any */
+  }
+
+  a {
+    @apply text-blue underline-offset-4 hover:underline;
+  }
+
+  /* Two-tone focus ring: navy outline plus white halo stays visible on light and dark bands (WCAG 2.4.7, 2.4.11). */
+  :focus-visible {
+    outline: 3px solid var(--color-navy);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--color-white);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

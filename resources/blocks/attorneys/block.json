@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/attorneys",
+  "title": "Attorney cards",
+  "category": "bgl",
+  "icon": "groups",
+  "description": "Cards for every attorney, pulled from the Attorneys list. Each card opens a short bio popup with a link to the full bio.",
+  "textdomain": "sage",
+  "supports": {
+    "html": false
+  }
+}

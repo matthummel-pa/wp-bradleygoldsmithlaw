@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/topics",
+  "title": "Browse by topic",
+  "category": "bgl",
+  "icon": "category",
+  "description": "A card for each article topic (a child category of Resources) with its article count. New topics appear on their own.",
+  "textdomain": "sage",
+  "attributes": {
+    "parent": {
+      "type": "string",
+      "default": "resources"
+    }
+  },
+  "supports": {
+    "html": false
+  }
+}

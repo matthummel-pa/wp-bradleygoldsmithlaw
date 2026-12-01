@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/latest-posts",
+  "title": "Latest articles",
+  "category": "bgl",
+  "icon": "admin-post",
+  "description": "The newest blog articles, with the most recent one featured. Can be limited to one category.",
+  "textdomain": "sage",
+  "attributes": {
+    "count": {
+      "type": "number",
+      "default": 3
+    },
+    "category": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false
+  }
+}

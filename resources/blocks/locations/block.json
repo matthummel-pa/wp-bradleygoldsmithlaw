@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/locations",
+  "title": "Our offices (compact)",
+  "category": "bgl",
+  "icon": "location",
+  "description": "Every office with its practice, address, phone, hours and a directions link, read from the Office blocks on the Contact page so the details are typed once. For the sidebar and footer.",
+  "textdomain": "sage",
+  "supports": {
+    "html": false
+  }
+}

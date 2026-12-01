@@ -1,0 +1,569 @@
+/*
+ * Theme Settings screen. Same layout as the Cobble & Candle settings (branded header,
+ * left menu, cards), in this firm's colours. WordPress form controls stay native.
+ */
+@import "@fontsource-variable/vollkorn";
+
+.bgl-admin {
+  --bgl-navy: #0e3557;
+  --bgl-deep: #154d80;
+  --bgl-blue: #1569ae;
+  --bgl-gold: #fdd247;
+  --bgl-tint: #eaf0f6;
+  --bgl-line: #b6c9db;
+  --bgl-display: "Vollkorn Variable", Georgia, serif;
+}
+
+/* Header band */
+.bgl-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin: 16px 0 20px;
+  padding: 26px 30px 22px;
+  border-radius: 10px;
+  border-bottom: 3px solid var(--bgl-gold);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgb(21 105 174 / 0.45), transparent 55%),
+    var(--bgl-navy);
+  box-shadow: 0 10px 30px -18px rgb(14 53 87 / 0.7);
+  color: #fff;
+}
+
+.bgl-crest {
+  flex: none;
+  color: var(--bgl-gold);
+  font-family: var(--bgl-display);
+}
+
+.bgl-hero__kicker {
+  margin: 0 0 4px;
+  color: var(--bgl-gold);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bgl-admin .bgl-hero__title {
+  margin: 0;
+  padding: 0;
+  color: #fff;
+  font-family: var(--bgl-display);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.bgl-hero__intro {
+  max-width: 62ch;
+  margin: 6px 0 0;
+  color: var(--bgl-tint);
+  font-size: 14px;
+}
+
+/* Layout: menu on the left, cards on the right */
+.bgl-shell {
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  margin-top: 18px;
+}
+
+.bgl-main {
+  min-width: 0;
+}
+
+.bgl-nav {
+  position: sticky;
+  top: 46px;
+  padding: 14px 10px;
+  border: 1px solid var(--bgl-line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.bgl-nav ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bgl-nav__progress {
+  margin-bottom: 4px;
+  padding: 0 6px 12px;
+  border-bottom: 1px solid var(--bgl-line);
+}
+
+.bgl-nav__progress-text {
+  margin: 0 0 6px;
+  color: #50575e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bgl-meter {
+  display: block;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 99px;
+  background: var(--bgl-line);
+  appearance: none;
+}
+
+.bgl-meter::-webkit-progress-bar {
+  background: var(--bgl-line);
+}
+
+.bgl-meter::-webkit-progress-value {
+  border-radius: 99px;
+  background: var(--bgl-deep);
+}
+
+.bgl-meter::-moz-progress-bar {
+  border-radius: 99px;
+  background: var(--bgl-deep);
+}
+
+.bgl-nav__group {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--bgl-line);
+}
+
+.bgl-nav__group > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: #1d2327;
+  font-size: 13px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.bgl-nav__group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.bgl-nav__group > summary::after {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-bottom: 3px;
+  border: solid #50575e;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+  content: "";
+}
+
+.bgl-nav__group[open] > summary::after {
+  margin-bottom: -2px;
+  transform: rotate(-135deg);
+}
+
+.bgl-nav__group > summary:hover {
+  background: var(--bgl-tint);
+}
+
+.bgl-nav__group > summary:focus-visible {
+  outline: 2px solid var(--bgl-navy);
+  outline-offset: 1px;
+}
+
+.bgl-nav__here {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  color: #50575e;
+  font-size: 12px;
+  font-weight: 400;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bgl-nav__group[open] .bgl-nav__here {
+  visibility: hidden;
+}
+
+.bgl-nav li.is-done > a .bgl-nav__num {
+  border-color: var(--bgl-deep);
+  background: var(--bgl-deep);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bgl-nav__group > summary::after {
+    transition: none;
+  }
+}
+
+/* Fonts tab */
+.bgl-admin .bgl-card h3 {
+  margin-top: 28px;
+  color: var(--bgl-deep);
+  font-size: 15px;
+}
+
+.bgl-font-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.bgl-font-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--bgl-line);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.bgl-font-card img {
+  max-width: 100%;
+  height: auto;
+}
+
+.bgl-font-search p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+
+@media (max-width: 782px) {
+  .bgl-admin .bgl-fonts-table thead {
+    display: none;
+  }
+
+  .bgl-admin .bgl-fonts-table,
+  .bgl-admin .bgl-fonts-table tbody,
+  .bgl-admin .bgl-fonts-table tr,
+  .bgl-admin .bgl-fonts-table td {
+    display: block;
+    width: auto;
+  }
+}
+
+
+.bgl-nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  color: #1d2327;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.bgl-nav a:hover {
+  background: var(--bgl-tint);
+}
+
+.bgl-nav a:focus-visible,
+.bgl-admin .button:focus-visible {
+  outline: 2px solid var(--bgl-navy);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.bgl-nav a[aria-current] {
+  background: var(--bgl-navy);
+  color: #fff;
+}
+
+.bgl-nav__num {
+  display: grid;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--bgl-line);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 600;
+  place-items: center;
+}
+
+.bgl-nav a[aria-current] .bgl-nav__num {
+  border-color: var(--bgl-gold);
+  background: var(--bgl-gold);
+  color: var(--bgl-navy);
+}
+
+/* Cards */
+.bgl-admin .bgl-card {
+  max-width: 1100px;
+  margin: 0 0 20px;
+  padding: 22px 26px;
+  border: 1px solid var(--bgl-line);
+  border-top: 3px solid var(--bgl-gold);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.bgl-admin .bgl-card h2 {
+  margin-top: 0;
+  color: var(--bgl-deep);
+  font-family: var(--bgl-display);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.bgl-admin .bgl-card .form-table th {
+  width: 240px;
+}
+
+.bgl-admin .notice.inline {
+  margin: 0 0 16px;
+}
+
+/* Primary button in the brand gold; navy text keeps contrast at 8.7:1. */
+.bgl-admin .button-primary {
+  border-color: #b8901a;
+  background: var(--bgl-gold);
+  color: var(--bgl-navy);
+  font-weight: 600;
+}
+
+.bgl-admin .button-primary:hover,
+.bgl-admin .button-primary:focus {
+  border-color: #b8901a;
+  background: #ffdc66;
+  color: var(--bgl-navy);
+}
+
+.bgl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+/* Language choices: a visible checkbox in each card, with the state written out */
+.bgl-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.bgl-choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 4px 10px;
+  min-height: 44px;
+  padding: 14px;
+  border: 1px solid var(--bgl-line);
+  border-radius: 8px;
+  background: #f8fafc;
+  cursor: pointer;
+}
+
+.bgl-choice:hover {
+  border-color: var(--bgl-blue);
+}
+
+.bgl-choice:has(:checked) {
+  border-color: var(--bgl-deep);
+  background: #fff;
+  box-shadow: inset 3px 0 0 var(--bgl-gold);
+}
+
+.bgl-choice:focus-within {
+  outline: 2px solid var(--bgl-navy);
+  outline-offset: 2px;
+}
+
+.bgl-choice input {
+  margin: 3px 0 0;
+}
+
+.bgl-choice__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bgl-choice__body strong {
+  font-size: 14px;
+}
+
+.bgl-choice__state {
+  grid-column: 2;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bgl-choice__on {
+  color: #1d6b3a;
+}
+
+.bgl-choice__off {
+  color: #50575e;
+}
+
+.bgl-choice input:checked ~ .bgl-choice__state .bgl-choice__off,
+.bgl-choice input:not(:checked) ~ .bgl-choice__state .bgl-choice__on {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .bgl-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .bgl-nav {
+    position: static;
+  }
+
+  .bgl-nav ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+/* Font preview popup */
+.bgl-font-dialog {
+  width: min(680px, calc(100% - 40px));
+  max-height: 90vh;
+  padding: 26px 28px;
+  overflow: auto;
+  border: 0;
+  border-top: 3px solid var(--bgl-gold, #fdd247);
+  border-radius: 10px;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.4);
+}
+
+.bgl-font-dialog::backdrop {
+  background: rgb(14 53 87 / 0.72);
+}
+
+.bgl-font-dialog h2 {
+  margin: 0 0 6px;
+  color: #154d80;
+  font-size: 24px;
+}
+
+.bgl-font-dialog fieldset {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.bgl-font-dialog fieldset label {
+  display: inline-block;
+  margin: 6px 14px 0 0;
+}
+
+.bgl-font-preview {
+  margin-top: 12px;
+  padding: 20px 22px;
+  border: 1px solid #b6c9db;
+  border-radius: 8px;
+  background: #fff;
+  color: #2b2f33;
+}
+
+.bgl-font-preview p {
+  margin: 0;
+}
+
+.bgl-font-preview__heading {
+  color: #154d80;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.bgl-font-preview__text {
+  margin-top: 12px !important;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.bgl-font-preview__small {
+  margin-top: 12px !important;
+  color: #5e6b78;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.bgl-font-dialog__status {
+  min-height: 20px;
+  margin: 8px 0 0;
+  color: #50575e;
+  font-size: 13px;
+}
+
+/* Colors tab */
+.bgl-colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.bgl-color {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--bgl-line);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.bgl-color input[type="color"] {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.bgl-color .description {
+  margin: 2px 0 0;
+}
+
+.bgl-list {
+  margin-left: 20px;
+  list-style: disc;
+}
+
+/* Form fields table */
+.bgl-fields {
+  margin-top: 12px;
+}
+
+.bgl-fields td {
+  vertical-align: top;
+}
+
+.bgl-fields__order {
+  width: 70px;
+}
+
+.bgl-fields .regular-text {
+  width: 100%;
+  min-width: 160px;
+}

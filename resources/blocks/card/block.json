@@ -1,0 +1,43 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/card",
+  "title": "Link card",
+  "category": "bgl",
+  "icon": "admin-links",
+  "description": "One card: a small label, the visitor's situation in their words, a short line, and a link.",
+  "textdomain": "sage",
+  "parent": [
+    "bgl/cards"
+  ],
+  "attributes": {
+    "label": {
+      "type": "string",
+      "default": ""
+    },
+    "title": {
+      "type": "string",
+      "default": ""
+    },
+    "text": {
+      "type": "string",
+      "default": ""
+    },
+    "linkText": {
+      "type": "string",
+      "default": ""
+    },
+    "url": {
+      "type": "string",
+      "default": ""
+    },
+    "icon": {
+      "type": "string",
+      "default": "check"
+    }
+  },
+  "supports": {
+    "html": false,
+    "reusable": false
+  }
+}

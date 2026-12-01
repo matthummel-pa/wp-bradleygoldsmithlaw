@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/hero",
+  "title": "Hero",
+  "category": "bgl",
+  "icon": "cover-image",
+  "description": "Page opener with a headline, a short intro, a cut-out photo over animated rings, and the two pathway doors.",
+  "keywords": ["header", "banner", "intro"],
+  "textdomain": "sage",
+  "attributes": {
+    "imageId": { "type": "number" },
+    "imageUrl": { "type": "string", "default": "" },
+    "animate": { "type": "boolean", "default": true },
+    "cutout": { "type": "boolean", "default": false }
+  },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "multiple": false,
+    "align": ["full"]
+  }
+}

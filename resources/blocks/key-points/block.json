@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "bgl/key-points",
+  "title": "Key points",
+  "category": "bgl",
+  "icon": "yes-alt",
+  "description": "A short box near the top of a page with the three or four things a parent most needs to know, as a checklist.",
+  "textdomain": "sage",
+  "supports": {
+    "html": false,
+    "anchor": true
+  }
+}
