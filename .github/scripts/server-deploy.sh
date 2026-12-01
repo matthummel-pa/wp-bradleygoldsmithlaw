@@ -47,5 +47,6 @@ mv "$live" "$prev"
 mv "$next" "$live"
 
 clear_caches
-rm -f ~/theme.zip
+# The shared home folder may refuse the delete; the next upload overwrites the file, so this is not worth failing a deploy over.
+rm -f ~/theme.zip || true
 echo "Deployed $sha"
