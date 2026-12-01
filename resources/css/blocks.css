@@ -108,13 +108,25 @@
     box-shadow: inset 0 -2.5rem 5rem rgb(14 53 87 / 0.45);
   }
 
-  /* The cut-out sits in front of the disc: heads rise above it, bodies are clipped to its curve. */
+  /* A photo fills the circle, inside the rings. */
   .bgl-hero__photo {
     position: absolute;
+    inset: 7%;
+    width: 86%;
+    height: 86%;
+    border: 6px solid var(--color-white);
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 35%;
+  }
+
+  /* A cut-out sits in front of the disc: heads rise above it, bodies are clipped to its curve. */
+  .bgl-hero__photo--cutout {
     inset-block: -4% 13%;
     inset-inline: 13%;
     width: 74%;
     height: 91%;
+    border: 0;
     border-radius: 0 0 50% 50% / 0 0 40.6% 40.6%;
     object-fit: contain;
     object-position: bottom;

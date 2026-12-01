@@ -485,6 +485,22 @@
     max-width: 75rem;
   }
 
+  /* Photos in page content: wide, rounded and cropped to a banner so they never push the text far down. */
+  .entry-content > .wp-block-image {
+    max-width: 75rem;
+  }
+
+  .wp-block-image img {
+    height: auto;
+    border-radius: 1.25rem;
+  }
+
+  .wp-block-image.bgl-photo-wide img {
+    width: 100%;
+    aspect-ratio: 16 / 7;
+    object-fit: cover;
+  }
+
   .entry-content > .alignwide,
   .entry-content > :is(.bgl-cards, .bgl-attorneys, .bgl-posts, .bgl-panel, .bgl-offices, .bgl-steps, .bgl-facts) {
     max-width: 75rem;

@@ -70,6 +70,24 @@ function bgl_button(string $text, string $url): string
     return "<!-- wp:buttons -->\n<div class=\"wp-block-buttons\"><!-- wp:button -->\n<div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"" . esc_url($url) . '">' . esc_html($text) . "</a></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n";
 }
 
+/** A core Image block for a photo from the export, with alt text that describes what is shown. Returns nothing when the file is missing. */
+function bgl_image(string $file, string $alt, string $class = ''): string
+{
+    $id = bgl_media($file, $alt);
+    $url = $id ? (string) wp_get_attachment_image_url($id, 'large') : '';
+
+    if ($url === '') {
+        return '';
+    }
+
+    $classes = trim('size-large ' . $class);
+
+    return '<!-- wp:image {"id":' . $id . ',"sizeSlug":"large","linkDestination":"none"' . ($class !== '' ? ',"className":"' . $class . '"' : '') . '} -->
+<figure class="wp-block-image ' . $classes . '"><img src="' . esc_url($url) . '" alt="' . esc_attr($alt) . '" class="wp-image-' . $id . '"/></figure>
+<!-- /wp:image -->
+';
+}
+
 /** A bulleted list block from HTML strings. */
 function bgl_list(array $items, bool $ordered = false): string
 {
@@ -120,6 +138,10 @@ function bgl_media(string $file, string $alt = ''): int
     ]);
 
     if ($found) {
+        if ($alt !== '') {
+            update_post_meta((int) $found[0], '_wp_attachment_image_alt', sanitize_text_field($alt));
+        }
+
         return (int) $found[0];
     }
 
@@ -472,10 +494,12 @@ $bgl_about = $bgl_page(
         'We meet in person at our Wyomissing office, or by phone.',
         'A second office in Lansdale handles estate planning.',
     ]))
+    . bgl_image('neonbrand-426918-unsplash.jpg', 'A teacher and a class of elementary school students at their desks', 'alignwide bgl-photo-wide')
     . bgl_heading('What we help with')
     . bgl_block('bgl/cards', [], $bgl_card_blocks . bgl_block('bgl/card', ['title' => 'Estate planning', 'text' => 'Wills, powers of attorney, special needs trusts and guardianship, from our Lansdale office.', 'linkText' => 'Learn more', 'url' => '/practice-areas/estate-planning-attorney/', 'icon' => 'document']))
     . bgl_heading('How it works')
     . $bgl_steps
+    . bgl_image('santi-vedri-707620-unsplash.jpg', 'Two children writing at a school desk', 'alignwide bgl-photo-wide')
     . bgl_heading('Meet our attorneys')
     . bgl_block('bgl/attorneys')
     . bgl_heading('Where to find us')
@@ -525,9 +549,16 @@ $bgl_resources = $bgl_page(
     ['post_title' => 'Resources for Pennsylvania families', 'post_excerpt' => 'Guides, checklists and official links for families navigating special education and school law in Pennsylvania.'],
     true
 );
+
+// The Resources header photo: books on a shelf, shown beside the title.
+if ($bgl_shelf = bgl_media('jessica-ruscello-196422-unsplash.jpg', 'Books lined up on a shelf')) {
+    set_post_thumbnail($bgl_resources, $bgl_shelf);
+}
 // The home page layout lives in tools/home-content.html. The testimonial there is a placeholder: the client's words come from the export.
 $bgl_home_file = __DIR__ . '/home-content.html';
 $bgl_home_content = is_readable($bgl_home_file) ? (string) file_get_contents($bgl_home_file) : '';
+// {{media:file.jpg|alt text}} in the layout becomes the attachment ID of that photo from the export.
+$bgl_home_content = (string) preg_replace_callback('/\{\{media:([^|}]+)\|([^}]*)\}\}/', fn (array $found): string => (string) bgl_media($found[1], $found[2]), $bgl_home_content);
 $bgl_home = $bgl_page('home', $bgl_home_content !== '' ? $bgl_home_content : bgl_block('bgl/hero', [], bgl_block('bgl/doors', [], '')) . bgl_block('bgl/section', ['align' => 'full'], bgl_heading('Practice Areas') . bgl_block('bgl/cards', [], $bgl_card_blocks)), [], ! in_array('home', $args, true));
 
 update_option('show_on_front', 'page');
