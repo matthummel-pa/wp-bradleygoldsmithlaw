@@ -354,11 +354,61 @@
     gap: 0.875rem;
   }
 
+  /* Page titles stay on one line when they can: a size that fits about 58 characters in the wide container,
+     and balanced lines (not one stranded word) when a long title must wrap on a narrower screen. */
   .page-band__title {
     margin: 0;
     color: var(--color-white);
-    font-size: var(--text-3xl);
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
     font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  /* With a photo or drawing, the title runs across the full width above it instead of sharing a narrow column.
+     The words that follow sit on the left and the picture on the right. (Attorney pages keep their own layout.) */
+  @media (width >= 64rem) {
+    .page-band:not(.page-band--bio) .page-band__inner--split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+      grid-template-areas:
+        "crumbs crumbs"
+        "title title"
+        "lead picture"
+        "actions picture";
+      grid-template-rows: auto auto auto 1fr;
+      align-items: start;
+      gap: 0.875rem 3.5rem;
+    }
+
+    .page-band:not(.page-band--bio) .page-band__text {
+      display: contents;
+    }
+
+    .page-band:not(.page-band--bio) .page-band__inner--split .crumbs {
+      grid-area: crumbs;
+    }
+
+    .page-band:not(.page-band--bio) .page-band__inner--split .page-band__title {
+      grid-area: title;
+    }
+
+    .page-band:not(.page-band--bio) .page-band__inner--split .page-band__lead {
+      grid-area: lead;
+    }
+
+    .page-band:not(.page-band--bio) .page-band__inner--split .page-band__actions {
+      grid-area: actions;
+    }
+
+    .page-band:not(.page-band--bio) .page-band__photo,
+    .page-band:not(.page-band--bio) .page-band__art {
+      grid-area: picture;
+      align-self: center;
+      width: 100%;
+      max-width: 24rem;
+      margin-inline: 0;
+    }
   }
 
   .page-band__lead {

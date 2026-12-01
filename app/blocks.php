@@ -247,7 +247,7 @@ function illustration(string $name): string
  */
 function band_illustration(): string
 {
-    if (is_front_page() || is_page('privacy-policy')) {
+    if (is_front_page() || is_page(['privacy-policy', 'accessibility'])) {
         return '';
     }
 

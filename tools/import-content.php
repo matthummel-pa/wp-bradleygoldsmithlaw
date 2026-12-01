@@ -563,6 +563,50 @@ $bgl_about = $bgl_page(
 $bgl_page('covid-19', bgl_content($bgl_pages['covid-19']['content']), ['post_parent' => $bgl_about, 'post_status' => 'draft']);
 $bgl_page('privacy-policy', bgl_content($bgl_pages['privacy-policy']['content']));
 
+// Accessibility statement. Written only from what was checked on this site; what is not yet tested is said plainly.
+// The firm approves it before launch, and it is kept current (last updated date below).
+$bgl_page(
+    'accessibility',
+    bgl_heading('Our commitment')
+    . bgl_paragraph('Bradley Goldsmith Law, LLC wants everyone to be able to use this website, including people who use screen readers, keyboards, voice control, magnifiers or other assistive technology. Our clients are families of children with disabilities, so the site needs to work for everyone.')
+    . bgl_paragraph('We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2, level AA.')
+    . bgl_heading('What we have done')
+    . bgl_list([
+        'A skip link at the top of every page jumps straight to the main content.',
+        'Each page has one main heading, a clear heading order and named landmarks for the navigation, main content, sidebar and footer.',
+        'You can use the whole site with a keyboard, including the Practice Areas menu, the language menu and pop-up windows. The Escape key closes a menu or pop-up.',
+        'Keyboard focus is always visible. Links and buttons show a clear outline when you tab to them.',
+        'We measured text colors against their backgrounds. On the pages we checked, normal text has a contrast ratio of at least 4.5 to 1.',
+        'Buttons and links are at least 24 by 24 pixels, except links inside a sentence.',
+        'Photos that carry meaning have a text description. Decorative photos and drawings are hidden from screen readers.',
+        'Form fields have labels, required fields are marked in words, and errors are explained next to the field.',
+        'Moving background rings can be paused, and they stay still for visitors who ask their device to reduce motion.',
+        'The layout works on phones, tablets and desktops, and a phone screen does not scroll sideways.',
+        'The page language is set, and the site is built to support languages written right to left.',
+    ])
+    . bgl_heading('What we have tested')
+    . bgl_paragraph('We checked the site with automated tools and by hand: page structure, color contrast, the size of links and buttons, keyboard use of menus and pop-ups, and the layout at phone width.')
+    . bgl_paragraph('We have not yet had the site tested by people who use screen readers or other assistive technology, and we have not tested every page at 200 percent zoom. That testing is still to come.')
+    . bgl_heading('Known limits')
+    . bgl_list([
+        'Maps and Google reviews come from Google. When you press Show map, or when reviews load, Google’s own content appears, and we do not control how accessible it is. Each office also has its address and phone number as plain text, and a directions link.',
+        'Older articles were moved from our previous website. We checked their structure, but some may still be harder to read with assistive technology. Please tell us if you find one.',
+        'Links to other websites, such as the government sites on our Resources page, lead to pages we do not control.',
+    ])
+    . bgl_heading('Tell us about a problem')
+    . bgl_paragraph('If something on this site is hard to use, or you need information in another format, please tell us. Say which page it was and what happened. We will try to give you the information another way.')
+    . bgl_list([
+        'Wyomissing: <a href="tel:+16107505565">(610) 750-5565</a>',
+        'Lansdale: <a href="tel:+12672173810">(267) 217-3810</a>',
+        'Email: <a href="mailto:info@bradleygoldsmithlaw.com">info@bradleygoldsmithlaw.com</a>',
+        '<a href="/contact/">Use the contact form</a>',
+    ])
+    . bgl_heading('Technical details')
+    . bgl_paragraph('This statement is for bradleygoldsmithlaw.com. The site is built with WordPress and a custom theme, and relies on HTML, CSS and JavaScript. This statement was last updated on December 1, 2026.'),
+    ['post_title' => 'Accessibility Statement', 'post_excerpt' => 'How this website supports people who use assistive technology, what has been checked, what has not been tested yet, and how to tell us about a problem.']
+);
+
+
 // Contact, blog and home: made only when missing.
 // Contact: how to reach us first, then the form beside what to expect, then both offices with maps, then questions.
 // Every statement is from the live site, the project brief or the mockup copy; nothing here is a new claim.
@@ -904,7 +948,7 @@ if (! get_option('bgl_import_widgets') || in_array('widgets', $args, true)) {
     $areas['footer-3'] = [$menu_widget('The firm', $bgl_firm)];
     // Locations: each office is labelled with the service it handles.
     $areas['footer-4'] = [$block_widget(bgl_heading('Locations') . bgl_block('bgl/locations'))];
-    $areas['footer-legal'] = [$block_widget(bgl_block('bgl/copyright')), $block_widget(bgl_paragraph('<a href="/privacy-policy/">Privacy Policy</a>'))];
+    $areas['footer-legal'] = [$block_widget(bgl_block('bgl/copyright')), $block_widget(bgl_paragraph('<a href="/privacy-policy/">Privacy Policy</a>')), $block_widget(bgl_paragraph('<a href="/accessibility/">Accessibility Statement</a>'))];
 
     // Drop widgets from an earlier run that no area uses any more.
     $used = array_merge(...array_values(array_filter($areas, 'is_array')));
